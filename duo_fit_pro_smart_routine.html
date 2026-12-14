@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DUO FIT PRO" />
+  <title>DUO FIT PRO • SMART ROUTINE</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            appBg: '#070b14',
+            appCard: '#0d1526',
+            appCard2: '#131f38',
+            appBorder: '#1e3257',
+            neonCyan: '#00d2ff',
+            neonBlue: '#2563eb',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Renderização ultra-leve a 60fps: sem backdrop-filter: blur nem animações simultâneas na lista */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #070b14;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .mobile-shell {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    /* Cards sólidos de alto desempenho com borda luminosa */
+    .solid-card {
+      background-color: #0d1526;
+      border: 1px solid #1e3257;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Gradiente Azul Elétrico -> Ciano Neon */
+    .btn-neon-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #00d2ff 100%);
+      color: #04101f;
+      border: 1px solid #67e8f9;
+      font-weight: 800;
+    }
+
+    .btn-neon-ai {
+      background: linear-gradient(135deg, #0f2547 0%, #0c354d 100%);
+      border: 1px solid #00d2ff;
+      color: #67e8f9;
+    }
+
+    /* Animação leve APENAS dentro do modal "Como fazer" quando aberto */
+    @keyframes modalPhaseA {
+      0%, 45%, 100% { opacity: 1; }
+      52%, 95% { opacity: 0; }
+    }
+    @keyframes modalPhaseB {
+      0%, 45%, 100% { opacity: 0; }
+      52%, 95% { opacity: 1; }
+    }
+    .modal-anim-a { animation: modalPhaseA 2.8s ease-in-out infinite; }
+    .modal-anim-b { animation: modalPhaseB 2.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen bg-appBg text-slate-100 pb-16 selection:bg-neonCyan selection:text-appBg">
+
+  <div class="mobile-shell px-3.5 pt-3.5 space-y-3.5">
+
+    <!-- 1. CABEÇALHO COMPACTO MOBILE -->
+    <header class="solid-card rounded-2xl p-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-[#102242] border border-neonCyan/60 flex items-center justify-center shrink-0">
+            <span class="text-neonCyan font-black text-lg tracking-tight">DF</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="text-base font-black tracking-tight text-white">DUO FIT PRO</h1>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
+                SMART ROUTINE
+              </span>
+            </div>
+            <p id="header-status-line" class="text-[11px] text-slate-400 truncate mt-0.5">
+              Treino A • SEG (Academia) • Iniciante
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-action="open-install"
+          class="shrink-0 px-2.5 py-2 rounded-xl bg-appCard2 border border-cyan-400/30 text-cyan-300 text-[11px] font-bold flex items-center gap-1"
+        >
+          <span>📲 App</span>
+        </button>
+      </div>
+
+      <!-- Barra de Identificação Local (Gabriella, Pai, Colegas) -->
+      <div class="mt-3 flex items-center justify-between gap-2 bg-appBg px-3 py-2 rounded-xl border border-appBorder">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-neonCyan shrink-0"></span>
+          <span id="profile-display-name" class="text-xs font-semibold text-slate-200 truncate">
+            Gabriella • Perfil Local
+          </span>
+        </div>
+        <button
+          type="button"
+          data-action="open-profile"
+          class="shrink-0 px-2.5 py-1 rounded-lg bg-blue-600/25 border border-blue-400/40 text-[11px] font-bold text-sky-300"
+        >
+          Trocar / Editar
+        </button>
+      </div>
+
+      <!-- Barra Principal: Treino vs Dieta -->
+      <nav class="mt-3 grid grid-cols-2 gap-2 p-1 rounded-xl bg-appBg border border-appBorder" aria-label="Navegação Principal">
+        <button
+          type="button"
+          id="nav-tab-treino"
+          data-action="switch-tab"
+          data-tab="treino"
+          class="py-2.5 px-3 rounded-lg text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-neon-primary"
+        >
+          <span>🏋️ Treino</span>
+        </button>
+        <button
+          type="button"
+          id="nav-tab-dieta"
+          data-action="switch-tab"
+          data-tab="dieta"
+          class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 text-slate-300"
+        >
+          <span>🥗 Dieta</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: TREINO SEMANAL (SEG A SEX)                                     -->
+    <!-- ===================================================================== -->
+    <div id="view-treino" class="space-y-3.5">
+
+      <!-- Controles de Ambiente, Concluir Dia e Dias da Semana -->
+      <section class="solid-card rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <p id="env-status-text" class="text-xs text-slate-300">
+            Ambiente: <strong class="text-white">Academia</strong> • Nível: <strong class="text-cyan-300">Iniciante</strong>
+          </p>
+          <span id="week-badge-count" class="text-[11px] font-extrabold text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-400/35">
+            0/5 dias
+          </span>
+        </div>
+
+        <!-- Academia vs Em Casa -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="btn-env-academia"
+            data-action="set-mode"
+            data-mode="academia"
+            class="py-3 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center"
+          >
+            Academia
+          </button>
+          <button
+            type="button"
+            id="btn-env-casa"
+            data-action="set-mode"
+            data-mode="casa"
+            class="py-3 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center"
+          >
+            Em Casa
+          </button>
+        </div>
+
+        <!-- Concluir Dia + Ver Semana Completa -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="btn-top-complete-day"
+            data-action="toggle-day"
+            class="py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center border"
+          >
+            ✓ Concluir Dia
+          </button>
+
+          <button
+            type="button"
+            id="btn-toggle-all-days"
+            data-action="toggle-full-week"
+            class="py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center border"
+          >
+            <span id="lbl-toggle-all-days">Ver Semana Completa</span>
+          </button>
+        </div>
+
+        <!-- Seletor SEG, TER, QUA, QUI, SEX -->
+        <div id="day-selector-grid" class="grid grid-cols-5 gap-1.5 pt-0.5">
+          <!-- Preenchido via JS -->
+        </div>
+      </section>
+
+      <!-- Lista Imediata dos Exercícios do Dia (ou Semana Completa) -->
+      <main id="workouts-feed" class="space-y-3.5">
+        <!-- Preenchido via JS -->
+      </main>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: DIETA & HIDRATAÇÃO                                             -->
+    <!-- ===================================================================== -->
+    <div id="view-dieta" class="hidden space-y-3.5">
+
+      <!-- Metas Calculadas pelo Peso Atual e Objetivo -->
+      <section class="solid-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Plano Nutricional</h2>
+            <p id="diet-goal-subtitle" class="text-xs text-slate-400">
+              Calculado para 65 kg • Foco: <strong class="text-cyan-300">Definição</strong>
+            </p>
+          </div>
+          <span id="diet-meals-badge" class="text-[11px] font-extrabold text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full border border-emerald-400/35">
+            0/4 refeições
+          </span>
+        </div>
+
+        <!-- Calorias e Macros -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <div class="p-2.5 rounded-xl bg-appCard2 border border-appBorder text-center">
+            <span class="block text-[10px] font-bold uppercase text-slate-400">Kcal</span>
+            <strong id="macro-kcal" class="text-sm font-black text-white">1820</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-appCard2 border border-emerald-500/30 text-center">
+            <span class="block text-[10px] font-bold uppercase text-emerald-400">Prot</span>
+            <strong id="macro-prot" class="text-sm font-black text-white">130g</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-appCard2 border border-cyan-500/30 text-center">
+            <span class="block text-[10px] font-bold uppercase text-cyan-400">Carb</span>
+            <strong id="macro-carb" class="text-sm font-black text-white">185g</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-appCard2 border border-amber-500/30 text-center">
+            <span class="block text-[10px] font-bold uppercase text-amber-400">Gord</span>
+            <strong id="macro-fat" class="text-sm font-black text-white">52g</strong>
+          </div>
+        </div>
+
+        <!-- Controle de Água -->
+        <div class="p-3 rounded-xl bg-appBg border border-appBorder space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-200">💧 Hidratação Diária</span>
+            <span id="water-counter-text" class="text-xs font-extrabold text-cyan-300">0 / 2275 ml</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-appCard2 overflow-hidden">
+            <div id="water-progress-bar" class="h-full bg-neonCyan rounded-full" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-0.5">
+            <button
+              type="button"
+              data-action="add-water"
+              data-ml="250"
+              class="py-2 px-2 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-xs font-extrabold text-cyan-300"
+            >
+              +250 ml
+            </button>
+            <button
+              type="button"
+              data-action="add-water"
+              data-ml="500"
+              class="py-2 px-2 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-xs font-extrabold text-cyan-300"
+            >
+              +500 ml
+            </button>
+            <button
+              type="button"
+              data-action="reset-water"
+              class="py-2 px-2 rounded-lg bg-appCard2 border border-appBorder text-xs font-bold text-slate-400"
+            >
+              Zerar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Checklist de Refeições -->
+      <section class="solid-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-white">Refeições do Dia</h3>
+          <button
+            type="button"
+            data-action="reset-meals"
+            class="text-[11px] font-bold text-slate-400 underline"
+          >
+            Desmarcar todas
+          </button>
+        </div>
+
+        <div id="diet-meals-list" class="space-y-2.5">
+          <!-- Preenchido via JS -->
+        </div>
+
+        <button
+          type="button"
+          data-action="open-ai-diet"
+          class="w-full py-3.5 px-4 rounded-xl btn-neon-ai font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2"
+        >
+          <span>✨ Dúvida de Dieta com IA</span>
+        </button>
+      </section>
+
+    </div>
+
+    <!-- 3. PARÂMETROS DA ROTINA -->
+    <section class="solid-card rounded-2xl p-4 space-y-3.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Parâmetros da Rotina</h2>
+          <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
+            Informe peso e nível (<strong class="text-cyan-300">Iniciante</strong>, Intermediário ou Avançado) para sugerir cargas seguras e calcular sua dieta.
+          </p>
+        </div>
+        <span id="level-badge-pill" class="shrink-0 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
+          Iniciante
+        </span>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="param-name" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+            Nome / Identificação
+          </label>
+          <input
+            id="param-name"
+            type="text"
+            placeholder="Ex: Gabriella, Pai, Colega..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-appBg border border-appBorder text-sm font-medium text-white placeholder-slate-500 focus:outline-none focus:border-neonCyan"
+          />
+        </div>
+
+        <!-- Botões de Nível de Experiência -->
+        <div>
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Nível de Experiência
+          </span>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              id="btn-lvl-Iniciante"
+              data-action="set-level"
+              data-level="Iniciante"
+              class="py-2.5 px-2 rounded-xl text-xs font-extrabold border"
+            >
+              Iniciante
+            </button>
+            <button
+              type="button"
+              id="btn-lvl-Intermediário"
+              data-action="set-level"
+              data-level="Intermediário"
+              class="py-2.5 px-2 rounded-xl text-xs font-extrabold border"
+            >
+              Intermediário
+            </button>
+            <button
+              type="button"
+              id="btn-lvl-Avançado"
+              data-action="set-level"
+              data-level="Avançado"
+              class="py-2.5 px-2 rounded-xl text-xs font-extrabold border"
+            >
+              Avançado
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="param-goal" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+              Objetivo
+            </label>
+            <select
+              id="param-goal"
+              class="w-full px-3 py-2.5 rounded-xl bg-appBg border border-appBorder text-xs font-bold text-white focus:outline-none focus:border-neonCyan"
+            >
+              <option value="Definição">Definição</option>
+              <option value="Hipertrofia">Hipertrofia</option>
+              <option value="Condicionamento">Condicionamento</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="param-weight" class="block text-[10px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
+              Peso Atual (kg)
+            </label>
+            <input
+              id="param-weight"
+              type="number"
+              step="0.5"
+              min="30"
+              max="250"
+              inputmode="decimal"
+              placeholder="Ex: 65"
+              class="w-full px-3 py-2.5 rounded-xl bg-appBg border border-cyan-500/50 text-sm font-extrabold text-white placeholder-slate-500 focus:outline-none focus:border-neonCyan"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-1 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          data-action="open-editor"
+          class="py-2.5 px-3 rounded-xl bg-appCard2 border border-appBorder text-xs font-bold text-slate-200"
+        >
+          ✏️ Editar Treinos
+        </button>
+        <button
+          type="button"
+          data-action="open-reset"
+          class="py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs font-bold text-rose-300"
+        >
+          ↻ Nova Semana
+        </button>
+      </div>
+
+      <p class="text-[11px] text-slate-500 text-center">
+        Salvo automaticamente neste aparelho • 100% leve e offline
+      </p>
+    </section>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: COMO FAZER O EXERCÍCIO (DEMONSTRAÇÃO 2 FASES LEVE)              -->
+  <!-- ======================================================================= -->
+  <div id="demo-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="mobile-shell w-full bg-appCard border-t sm:border border-cyan-400/40 rounded-t-3xl sm:rounded-2xl p-4 space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="demo-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
+            Execução Visual
+          </span>
+          <h3 id="demo-title" class="text-base font-black text-white mt-1.5">Nome do Exercício</h3>
+          <p id="demo-meta" class="text-xs text-slate-400">4 séries • 10–12 reps • 60s descanso</p>
+        </div>
+        <button type="button" data-action="close-demo" class="w-9 h-9 rounded-xl bg-appCard2 border border-appBorder text-slate-200 font-bold">✕</button>
+      </div>
+
+      <!-- Quadro Ilustrativo Animado -->
+      <div class="relative w-full h-52 rounded-2xl bg-[#070d1a] border border-cyan-400/35 flex items-center justify-center p-2 overflow-hidden">
+        <span id="demo-muscle-tag" class="absolute top-2.5 left-3 z-10 text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 bg-appBg px-2.5 py-1 rounded-full border border-cyan-400/30">
+          Músculo Alvo
+        </span>
+        <span class="absolute top-2.5 right-3 z-10 text-[9px] font-bold text-slate-300 bg-appBg px-2 py-1 rounded-full border border-appBorder">
+          Posição 1 ↔ 2
+        </span>
+        <div id="demo-illustration-box" class="flex items-center justify-center w-full h-full">
+          <!-- SVG animado inserido aqui -->
+        </div>
+      </div>
+
+      <!-- Sugestão de Carga -->
+      <div id="demo-load-tip" class="p-3 rounded-xl bg-blue-600/15 border border-cyan-400/35 text-xs text-slate-100 leading-relaxed"></div>
+
+      <!-- Passo a Passo -->
+      <div class="p-3 rounded-xl bg-appCard2 border border-appBorder space-y-1">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">✅ Passo a passo:</p>
+        <p id="demo-howto-text" class="text-xs text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <!-- Aviso de Erro Comum -->
+      <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-300">⚠️ Evite este erro:</p>
+        <p id="demo-mistake-text" class="text-xs text-slate-300 leading-relaxed"></p>
+      </div>
+
+      <button
+        type="button"
+        data-action="close-demo"
+        class="w-full py-3.5 rounded-xl btn-neon-primary text-sm"
+      >
+        Entendi, voltar ao treino
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: ASSISTENTE "DÚVIDA DO DIA COM IA"                              -->
+  <!-- ======================================================================= -->
+  <div id="ai-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end justify-center">
+    <div class="mobile-shell w-full bg-appCard border-t border-x border-cyan-400/40 rounded-t-3xl max-h-[88vh] flex flex-col">
+      <div class="p-4 border-b border-appBorder flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/45 flex items-center justify-center shrink-0">
+            <span class="text-cyan-300 text-base">✨</span>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-white truncate">Dúvida do Dia com IA</h3>
+            <p id="ai-context-subtitle" class="text-[11px] text-cyan-300 truncate">
+              Segunda-feira • Treino A
+            </p>
+          </div>
+        </div>
+        <button type="button" data-action="close-ai" class="w-9 h-9 rounded-xl bg-appCard2 text-slate-200 font-bold">✕</button>
+      </div>
+
+      <!-- Perguntas Rápidas com 1 Toque -->
+      <div class="px-3.5 py-2.5 border-b border-appBorder bg-appBg">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+          Toque rápido para perguntar:
+        </p>
+        <div id="ai-quick-chips" class="flex gap-1.5 overflow-x-auto pb-1">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+
+      <!-- Histórico do Chat -->
+      <div id="ai-chat-messages" class="p-3.5 overflow-y-auto space-y-3 flex-1 min-h-[210px] max-h-[48vh]">
+        <!-- Mensagens -->
+      </div>
+
+      <!-- Formulário de Pergunta -->
+      <form id="ai-form" class="p-3 border-t border-appBorder bg-appBg flex items-center gap-2">
+        <input
+          id="ai-user-input"
+          type="text"
+          placeholder="Digite sua dúvida de treino ou dieta..."
+          class="flex-1 px-3.5 py-3 rounded-xl bg-appCard border border-appBorder text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-neonCyan"
+        />
+        <button
+          id="ai-send-btn"
+          type="submit"
+          class="shrink-0 px-4 py-3 rounded-xl btn-neon-primary text-xs sm:text-sm"
+        >
+          Enviar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: EDITAR TREINOS DO DIA                                          -->
+  <!-- ======================================================================= -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end justify-center">
+    <div class="mobile-shell w-full bg-appCard border-t border-x border-cyan-400/40 rounded-t-3xl max-h-[88vh] flex flex-col">
+      <div class="p-4 border-b border-appBorder flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">Editar Treinos</h3>
+          <p id="editor-subtitle" class="text-xs text-slate-400">Segunda-feira • Academia</p>
+        </div>
+        <button type="button" data-action="close-editor" class="w-8 h-8 rounded-xl bg-appCard2 text-slate-200 font-bold">✕</button>
+      </div>
+
+      <div class="px-3.5 pt-3 grid grid-cols-5 gap-1.5" id="editor-days-bar">
+        <button type="button" data-action="editor-day" data-day="seg" id="ed-btn-seg" class="py-1.5 rounded-lg text-xs font-extrabold">SEG</button>
+        <button type="button" data-action="editor-day" data-day="ter" id="ed-btn-ter" class="py-1.5 rounded-lg text-xs font-extrabold">TER</button>
+        <button type="button" data-action="editor-day" data-day="qua" id="ed-btn-qua" class="py-1.5 rounded-lg text-xs font-extrabold">QUA</button>
+        <button type="button" data-action="editor-day" data-day="qui" id="ed-btn-qui" class="py-1.5 rounded-lg text-xs font-extrabold">QUI</button>
+        <button type="button" data-action="editor-day" data-day="sex" id="ed-btn-sex" class="py-1.5 rounded-lg text-xs font-extrabold">SEX</button>
+      </div>
+
+      <div id="editor-items-list" class="p-3.5 overflow-y-auto space-y-2.5 flex-1"></div>
+
+      <div class="p-3.5 border-t border-appBorder bg-appBg space-y-2">
+        <button
+          type="button"
+          data-action="editor-add"
+          class="w-full py-2.5 rounded-xl border border-dashed border-cyan-400/50 text-cyan-300 text-xs font-bold"
+        >
+          + Adicionar Exercício
+        </button>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            data-action="editor-default"
+            class="px-3 py-2.5 rounded-xl bg-appCard2 text-slate-300 text-xs font-bold"
+          >
+            Padrão
+          </button>
+          <button
+            type="button"
+            data-action="editor-save"
+            class="flex-1 py-2.5 rounded-xl btn-neon-primary text-xs sm:text-sm"
+          >
+            Salvar Treino
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: PERFIL LOCAL (GABRIELLA, PAI, COLEGAS)                         -->
+  <!-- ======================================================================= -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
+    <div class="mobile-shell w-full bg-appCard border border-cyan-400/40 rounded-2xl p-4 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Perfil deste Celular</h3>
+        <button type="button" data-action="close-profile" class="w-8 h-8 rounded-lg bg-appCard2 text-slate-200 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Cada celular salva seus próprios treinos e cargas. Escolha um perfil rápido ou digite seu nome:
+      </p>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-action="quick-profile" data-name="Gabriella" class="py-2 rounded-xl bg-appCard2 border border-appBorder text-xs font-bold text-cyan-300">Gabriella</button>
+        <button type="button" data-action="quick-profile" data-name="Pai" class="py-2 rounded-xl bg-appCard2 border border-appBorder text-xs font-bold text-cyan-300">Pai</button>
+        <button type="button" data-action="quick-profile" data-name="Colega" class="py-2 rounded-xl bg-appCard2 border border-appBorder text-xs font-bold text-cyan-300">Colega</button>
+      </div>
+      <input
+        id="modal-profile-input"
+        type="text"
+        placeholder="Digite seu nome..."
+        class="w-full px-3.5 py-3 rounded-xl bg-appBg border border-appBorder text-sm text-white focus:outline-none focus:border-neonCyan"
+      />
+      <button
+        type="button"
+        data-action="save-profile"
+        class="w-full py-3 rounded-xl btn-neon-primary text-sm"
+      >
+        Salvar Nome
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 5: CONFIRMAR NOVA SEMANA                                          -->
+  <!-- ======================================================================= -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
+    <div class="mobile-shell w-full bg-appCard border border-cyan-400/40 rounded-2xl p-4 space-y-3.5">
+      <h3 class="text-sm font-extrabold text-white">Iniciar nova semana?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Os exercícios concluídos de <strong>Segunda a Sexta</strong> serão desmarcados para o novo ciclo. As cargas (kg) anotadas permanecem salvas.
+      </p>
+      <div class="flex gap-2">
+        <button type="button" data-action="close-reset" class="flex-1 py-2.5 rounded-xl bg-appCard2 text-slate-200 text-xs font-bold">
+          Cancelar
+        </button>
+        <button type="button" data-action="confirm-reset" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">
+          Resetar Semana
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 6: INSTALAR NA TELA DO CELULAR                                    -->
+  <!-- ======================================================================= -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
+    <div class="mobile-shell w-full bg-appCard border border-cyan-400/40 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Colocar na Tela do Celular</h3>
+        <button type="button" data-action="close-install" class="w-8 h-8 rounded-lg bg-appCard2 text-slate-200 font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-300">
+        <div class="p-3 rounded-xl bg-appBg border border-appBorder">
+          <p class="font-bold text-cyan-300 mb-1">📱 Android (Chrome)</p>
+          <p>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior e toque em <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar app"</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-appBg border border-appBorder">
+          <p class="font-bold text-sky-400 mb-1">🍎 iPhone (Safari)</p>
+          <p>Toque no ícone <strong>Compartilhar</strong> (quadrado com seta para cima) e escolha <strong>"Adicionar à Tela de Início"</strong>.</p>
+        </div>
+        <button
+          type="button"
+          data-action="copy-link"
+          class="w-full py-3 rounded-xl btn-neon-primary text-xs"
+        >
+          Copiar Link para Compartilhar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Leve -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full btn-neon-primary text-xs shadow-lg whitespace-nowrap">
+    Salvo!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DADOS PADRÃO DOS TREINOS (SEG A SEX) E DIETA
+    // =========================================================================
+    const STORAGE_KEY = 'duofit_pro_fast_v1';
+    const DAY_ORDER = ['seg', 'ter', 'qua', 'qui', 'sex'];
+
+    const DEFAULT_WORKOUTS = {
+      seg: {
+        short: 'SEG',
+        name: 'Segunda-feira',
+        code: 'Treino A',
+        focus: 'Quadríceps e Glúteos',
+        summary: 'Membros inferiores com foco em amplitude, estabilidade do joelho e controle.',
+        footerNote: 'Mantenha 1–2 repetições de reserva nas séries principais.',
+        academia: [
+          { id: 'seg_a1', pose: 'squat', muscle: 'Quadríceps e Glúteos', loadFactor: 0.45, name: 'Agachamento Livre ou Guiado', sets: '4 séries', reps: '10–12 reps', rest: '75s', tip: 'Pés na largura dos ombros, desça empurrando o quadril para trás mantendo o peito aberto e o abdômen firme.', mistake: 'Deixar os joelhos caírem para dentro ou tirar os calcanhares do chão.' },
+          { id: 'seg_a2', pose: 'legpress', muscle: 'Quadríceps', loadFactor: 1.1, name: 'Leg Press 45°', sets: '4 séries', reps: '12 reps', rest: '75s', tip: 'Apoie toda a sola dos pés na plataforma e desça até formar 90° nos joelhos sem tirar a lombar do banco.', mistake: 'Estender e travar totalmente os joelhos no topo ou levantar o quadril do assento.' },
+          { id: 'seg_a3', pose: 'legext', muscle: 'Quadríceps', loadFactor: 0.35, name: 'Cadeira Extensora', sets: '3 séries', reps: '12–15 reps', rest: '60s', tip: 'Ajuste o rolo logo acima do tornozelo, suba estendendo o joelho e segure 1 segundo no alto.', mistake: 'Dar tranco com a lombar para levantar o peso.' },
+          { id: 'seg_a4', pose: 'hipthrust', muscle: 'Glúteo Máximo', loadFactor: 0.5, name: 'Elevação Pélvica', sets: '4 séries', reps: '12 reps', rest: '60s', tip: 'Apoie a base das escápulas no banco, suba contraindo forte os glúteos até alinhar quadril e tronco.', mistake: 'Hiperestender a lombar no alto ou olhar para trás.' }
+        ],
+        casa: [
+          { id: 'seg_c1', pose: 'squat', muscle: 'Pernas e Glúteos', loadFactor: 0, name: 'Agachamento Livre', sets: '4 séries', reps: '15 reps', rest: '60s', tip: 'Desça controlando em 2 segundos e suba empurrando o chão com os calcanhares.', mistake: 'Curvar as costas para frente na descida.' },
+          { id: 'seg_c2', pose: 'lunge', muscle: 'Quadríceps e Glúteos', loadFactor: 0, name: 'Afundo Alternado', sets: '3 séries', reps: '12 cada perna', rest: '60s', tip: 'Dê um passo firme à frente e flexione os dois joelhos até próximo de 90° com tronco ereto.', mistake: 'Apoiar os pés na mesma linha perdendo o equilíbrio.' },
+          { id: 'seg_c3', pose: 'hipthrust', muscle: 'Glúteos', loadFactor: 0, name: 'Elevação de Quadril no Chão', sets: '4 séries', reps: '15 reps', rest: '45s', tip: 'Calcanhares próximos ao glúteo, suba o quadril apertando por 2 segundos no topo.', mistake: 'Forçar a região lombar em vez de contrair o glúteo.' },
+          { id: 'seg_c4', pose: 'calf', muscle: 'Panturrilhas', loadFactor: 0, name: 'Panturrilha em Pé', sets: '4 séries', reps: '20 reps', rest: '45s', tip: 'Suba o máximo possível na ponta dos pés e desça devagar sem encostar o calcanhar no chão.', mistake: 'Fazer repetições curtas e rápidas demais.' }
+        ]
+      },
+      ter: {
+        short: 'TER',
+        name: 'Terça-feira',
+        code: 'Treino B',
+        focus: 'Costas e Bíceps',
+        summary: 'Puxadas e remadas para postura firme, dorsais e definição de braços.',
+        footerNote: 'Puxe sempre levando os cotovelos para trás, sem balançar o tronco.',
+        academia: [
+          { id: 'ter_a1', pose: 'pulldown', muscle: 'Dorsais', loadFactor: 0.45, name: 'Puxada Frontal na Polia', sets: '4 séries', reps: '10–12 reps', rest: '60s', tip: 'Segure a barra um pouco além dos ombros, estufe o peito e puxe a barra até a parte superior do peitoral.', mistake: 'Jogar o corpo muito para trás para puxar a carga.' },
+          { id: 'ter_a2', pose: 'row', muscle: 'Meio das Costas', loadFactor: 0.4, name: 'Remada Baixa ou Unilateral', sets: '4 séries', reps: '12 reps', rest: '60s', tip: 'Coluna neutra, puxe o peso em direção ao umbigo fechando as escápulas atrás.', mistake: 'Arredondar os ombros para frente no final do movimento.' },
+          { id: 'ter_a3', pose: 'curl', muscle: 'Bíceps', loadFactor: 0.14, name: 'Rosca Direta com Halteres', sets: '3 séries', reps: '12 reps', rest: '45s', tip: 'Mantenha os cotovelos parados ao lado do tronco e suba os halteres sem girar os ombros.', mistake: 'Usar impulso da lombar para subir o peso.' },
+          { id: 'ter_a4', pose: 'plank', muscle: 'Core e Abdômen', loadFactor: 0, name: 'Prancha Abdominal', sets: '3 séries', reps: '35–45 seg', rest: '45s', tip: 'Cotovelos abaixo dos ombros, abdômen e glúteos contraídos formando uma linha reta.', mistake: 'Deixar o quadril cair em direção ao chão.' }
+        ],
+        casa: [
+          { id: 'ter_c1', pose: 'row', muscle: 'Costas', loadFactor: 0.12, name: 'Remada Curvada com Mochila/Garrafas', sets: '4 séries', reps: '15 reps', rest: '60s', tip: 'Incline o tronco com coluna reta e puxe o peso até a linha da cintura.', mistake: 'Curvar a coluna lombar durante a remada.' },
+          { id: 'ter_c2', pose: 'curl', muscle: 'Bíceps', loadFactor: 0.1, name: 'Rosca Bíceps com Peso Improvisado', sets: '3 séries', reps: '15 reps', rest: '45s', tip: 'Suba controlando em 1 segundo e desça devagar em 2 segundos.', mistake: 'Abrir demais os cotovelos para os lados.' },
+          { id: 'ter_c3', pose: 'plank', muscle: 'Core e Lombar', loadFactor: 0, name: 'Prancha Isométrica', sets: '3 séries', reps: '30–45 seg', rest: '45s', tip: 'Respire curto e mantenha o umbigo puxado para dentro durante todo o tempo.', mistake: 'Prender a respiração ou levantar demais o quadril.' },
+          { id: 'ter_c4', pose: 'crunch', muscle: 'Abdômen', loadFactor: 0, name: 'Abdominal Supra no Chão', sets: '3 séries', reps: '15 reps', rest: '45s', tip: 'Tire apenas os ombros do chão soltando o ar na subida.', mistake: 'Puxar o pescoço com as mãos.' }
+        ]
+      },
+      qua: {
+        short: 'QUA',
+        name: 'Quarta-feira',
+        code: 'Treino C',
+        focus: 'Peito, Ombros e Tríceps',
+        summary: 'Empurradas horizontais e verticais com controle articular nos ombros.',
+        footerNote: 'Mantenha os ombros encaixados para baixo e longe das orelhas.',
+        academia: [
+          { id: 'qua_a1', pose: 'bench', muscle: 'Peitoral', loadFactor: 0.35, name: 'Supino Reto ou Máquina', sets: '4 séries', reps: '10–12 reps', rest: '75s', tip: 'Apoie bem os pés no chão, desça a barra/manopla até a linha média do peito e empurre.', mistake: 'Abrir os cotovelos em 90° alinhados com os ombros.' },
+          { id: 'qua_a2', pose: 'shoulderpress', muscle: 'Ombros (Deltoide)', loadFactor: 0.16, name: 'Desenvolvimento com Halteres', sets: '3 séries', reps: '12 reps', rest: '60s', tip: 'Sentado com costas apoiadas, empurre os halteres acima da cabeça sem bater um no outro.', mistake: 'Arquear demais a lombar ao empurrar para cima.' },
+          { id: 'qua_a3', pose: 'lateralraise', muscle: 'Deltoide Lateral', loadFactor: 0.08, name: 'Elevação Lateral', sets: '4 séries', reps: '12–15 reps', rest: '45s', tip: 'Eleve os braços levemente à frente do tronco até a altura dos ombros.', mistake: 'Subir os halteres acima dos ombros encolhendo o trapézio.' },
+          { id: 'qua_a4', pose: 'triceps', muscle: 'Tríceps', loadFactor: 0.25, name: 'Tríceps Pulley na Polia', sets: '3 séries', reps: '12–15 reps', rest: '45s', tip: 'Cotovelos colados ao tronco, estenda totalmente os antebraços para baixo.', mistake: 'Mexer os ombros e cotovelos para frente e para trás.' }
+        ],
+        casa: [
+          { id: 'qua_c1', pose: 'pushup', muscle: 'Peito e Tríceps', loadFactor: 0, name: 'Flexão de Braço (Joelhos ou Completa)', sets: '4 séries', reps: '8–12 reps', rest: '60s', tip: 'Mãos um pouco mais abertas que os ombros, desça o peito próximo ao chão mantendo o corpo alinhado.', mistake: 'Deixar o quadril afundar antes do peito.' },
+          { id: 'qua_c2', pose: 'lateralraise', muscle: 'Ombros', loadFactor: 0.06, name: 'Elevação Lateral com Garrafas', sets: '4 séries', reps: '15 reps', rest: '45s', tip: 'Cotovelos levemente flexionados, suba até a linha dos ombros com controle.', mistake: 'Balançar o tronco para levantar os braços.' },
+          { id: 'qua_c3', pose: 'triceps', muscle: 'Tríceps', loadFactor: 0, name: 'Tríceps no Banco ou Sofá', sets: '3 séries', reps: '12 reps', rest: '45s', tip: 'Mãos apoiadas na borda do banco, desça o quadril rente ao apoio flexionando os cotovelos.', mistake: 'Afastar o corpo demais do banco forçando os ombros.' },
+          { id: 'qua_c4', pose: 'jumping', muscle: 'Cardio e Ombros', loadFactor: 0, name: 'Polichinelos Controlados', sets: '3 séries', reps: '40 seg', rest: '40s', tip: 'Amorteça a aterrissagem na ponta dos pés mantendo ritmo constante.', mistake: 'Bater os calcanhares secos no chão.' }
+        ]
+      },
+      qui: {
+        short: 'QUI',
+        name: 'Quinta-feira',
+        code: 'Treino D',
+        focus: 'Posterior de Coxa e Glúteos',
+        summary: 'Ênfase em cadeia posterior, alongamento sob tensão e estabilidade.',
+        footerNote: 'No Stiff, desça apenas até onde a coluna permanecer totalmente reta.',
+        academia: [
+          { id: 'qui_a1', pose: 'stiff', muscle: 'Posterior de Coxa', loadFactor: 0.4, name: 'Stiff com Barra ou Halteres', sets: '4 séries', reps: '10–12 reps', rest: '75s', tip: 'Joelhos semiflexionados, empurre o quadril para trás deslizando o peso rente às pernas.', mistake: 'Arredondar a coluna para tentar descer até o chão.' },
+          { id: 'qui_a2', pose: 'legcurl', muscle: 'Posterior de Coxa', loadFactor: 0.35, name: 'Mesa ou Cadeira Flexora', sets: '4 séries', reps: '12 reps', rest: '60s', tip: 'Puxe o apoio com os calcanhares em direção ao glúteo e segure a volta por 2 segundos.', mistake: 'Levantar o quadril do banco durante a flexão.' },
+          { id: 'qui_a3', pose: 'abductor', muscle: 'Glúteo Médio', loadFactor: 0.45, name: 'Cadeira Abdutora', sets: '4 séries', reps: '15 reps', rest: '45s', tip: 'Costas apoiadas, abra as pernas com força e retorne sem deixar as placas baterem.', mistake: 'Fazer movimento curto com excesso de peso.' },
+          { id: 'qui_a4', pose: 'calf', muscle: 'Panturrilhas', loadFactor: 0.3, name: 'Panturrilha Sentado ou em Pé', sets: '4 séries', reps: '15 reps', rest: '45s', tip: 'Amplitude completa embaixo e contração máxima em cima.', mistake: 'Pular o tempo de pausa no alongamento.' }
+        ],
+        casa: [
+          { id: 'qui_c1', pose: 'stiff', muscle: 'Posterior e Lombar', loadFactor: 0, name: 'Good Morning (Mãos na Cabeça)', sets: '4 séries', reps: '15 reps', rest: '60s', tip: 'Empurre o quadril para trás até sentir alongar a parte posterior da coxa com coluna reta.', mistake: 'Dobrar demais os joelhos transformando em agachamento.' },
+          { id: 'qui_c2', pose: 'hipthrust', muscle: 'Glúteos', loadFactor: 0, name: 'Ponte Glútea Unilateral', sets: '3 séries', reps: '12 cada lado', rest: '45s', tip: 'Uma perna estendida e outra apoiada, suba o quadril mantendo a pelve nivelada.', mistake: 'Torcer o quadril para o lado da perna livre.' },
+          { id: 'qui_c3', pose: 'abductor', muscle: 'Glúteo Médio', loadFactor: 0, name: 'Abdução de Perna em Pé', sets: '4 séries', reps: '15 cada lado', rest: '45s', tip: 'Apoie a mão na parede e eleve a perna lateralmente sem inclinar o tronco.', mistake: 'Inclinar o corpo para o lado oposto.' },
+          { id: 'qui_c4', pose: 'crunch', muscle: 'Abdômen', loadFactor: 0, name: 'Abdominal Remador', sets: '3 séries', reps: '15 reps', rest: '45s', tip: 'Suba o tronco abraçando os joelhos de forma coordenada.', mistake: 'Descer batendo as costas no chão sem controle.' }
+        ]
+      },
+      sex: {
+        short: 'SEX',
+        name: 'Sexta-feira',
+        code: 'Treino E',
+        focus: 'Full Body e Condicionamento',
+        summary: 'Fechamento da semana combinando grandes grupos musculares e gasto calórico.',
+        footerNote: 'Excelente dia para consolidar a semana e fechar os 5/5 treinos!',
+        academia: [
+          { id: 'sex_a1', pose: 'squat', muscle: 'Corpo Todo (Inferior)', loadFactor: 0.3, name: 'Agachamento Cálice com Halter', sets: '3 séries', reps: '12 reps', rest: '60s', tip: 'Segure o halter junto ao peito com cotovelos fechados e agache profundamente.', mistake: 'Deixar o peso afastar do corpo puxando os ombros.' },
+          { id: 'sex_a2', pose: 'row', muscle: 'Costas e Postura', loadFactor: 0.35, name: 'Remada Articulada ou Máquina', sets: '3 séries', reps: '12 reps', rest: '60s', tip: 'Peito apoiado, puxe as manoplas trazendo os cotovelos junto ao tronco.', mistake: 'Encolher os ombros perto do pescoço.' },
+          { id: 'sex_a3', pose: 'bench', muscle: 'Peitoral e Tríceps', loadFactor: 0.3, name: 'Supino Inclinado com Halteres', sets: '3 séries', reps: '12 reps', rest: '60s', tip: 'Banco inclinado a 30°, desça os halteres ao lado do peitoral superior e empurre.', mistake: 'Descer os cotovelos muito abaixo da linha do banco.' },
+          { id: 'sex_a4', pose: 'cardio', muscle: 'Cardio e Resistência', loadFactor: 0, name: 'Esteira Inclinada ou Bike', sets: '1 bloco', reps: '15–20 min', rest: '—', tip: 'Ritmo moderado em que você consiga conversar frases curtas sem perder o fôlego.', mistake: 'Segurar apoiado no painel da esteira.' }
+        ],
+        casa: [
+          { id: 'sex_c1', pose: 'squat', muscle: 'Pernas e Cardio', loadFactor: 0, name: 'Agachamento em Ritmo Contínuo', sets: '4 séries', reps: '15 reps', rest: '45s', tip: 'Movimento fluido sem pausas longas no topo para elevar a frequência cardíaca.', mistake: 'Deixar os joelhos fecharem quando cansar.' },
+          { id: 'sex_c2', pose: 'pushup', muscle: 'Peito e Core', loadFactor: 0, name: 'Flexão + Prancha Alta', sets: '3 séries', reps: '10 reps', rest: '45s', tip: 'Execute uma flexão controlada e segure 2 segundos firme no topo.', mistake: 'Perder o alinhamento do quadril.' },
+          { id: 'sex_c3', pose: 'jumping', muscle: 'Condicionamento', loadFactor: 0, name: 'Polichinelos Energéticos', sets: '4 séries', reps: '40 seg', rest: '30s', tip: 'Coordene braços estendidos acima da cabeça com abertura rápida das pernas.', mistake: 'Fazer apenas meio movimento com os braços.' },
+          { id: 'sex_c4', pose: 'cardio', muscle: 'Core e Cardio', loadFactor: 0, name: 'Corrida Estacionária (Joelho Alto)', sets: '3 séries', reps: '35 seg', rest: '40s', tip: 'Eleve os joelhos alternadamente usando os braços para dar ritmo.', mistake: 'Inclinar o tronco para trás.' }
+        ]
+      }
+    };
+
+    const DIET_PLANS = {
+      'Definição': [
+        { id: 'm1', time: '07:30 • Café', title: 'Ovos Mexidos + Pão Integral + Fruta', desc: '2 a 3 ovos mexidos, 1 fatia de pão integral e 1 fatia de mamão ou 1 banana pequena.' },
+        { id: 'm2', time: '12:30 • Almoço', title: 'Prato Equilibrado Proteico', desc: '130g de frango grelhado ou patinho, 3 colheres de arroz, 1 concha de feijão e salada verde à vontade.' },
+        { id: 'm3', time: '16:30 • Pré-Treino', title: 'Energia Leve + Proteína', desc: '1 pote de iogurte natural desnatado + 1 colher de aveia + 1 fruta picada.' },
+        { id: 'm4', time: '20:30 • Jantar', title: 'Jantar Leve de Recuperação', desc: '130g de filé de frango ou tilápia, legumes refogados e 2 colheres de purê de batata ou mandioca.' }
+      ],
+      'Hipertrofia': [
+        { id: 'm1', time: '07:30 • Café', title: 'Café Reforçado com Proteína', desc: '3 ovos inteiros, 2 fatias de pão integral, 1 banana com aveia e café sem açúcar.' },
+        { id: 'm2', time: '12:30 • Almoço', title: 'Carboidrato + Proteína Completa', desc: '150g de carne magra ou frango, 5 colheres de arroz, 1 concha cheia de feijão e salada com azeite.' },
+        { id: 'm3', time: '16:30 • Pré-Treino', title: 'Lanche de Força', desc: 'Vitamina de 250ml de leite, 1 banana, 2 colheres de aveia e 1 dose de whey (ou 2 ovos).' },
+        { id: 'm4', time: '20:30 • Jantar', title: 'Pós-Treino Sólido', desc: '150g de frango ou carne moída, 4 colheres de arroz ou macarrão e legumes variados.' }
+      ],
+      'Condicionamento': [
+        { id: 'm1', time: '07:30 • Café', title: 'Café Energético', desc: 'Tapioca ou pão integral com 2 ovos + 1 copo de suco natural ou fruta fresca.' },
+        { id: 'm2', time: '12:30 • Almoço', title: 'Refeição Colorida Balanceada', desc: '130g de proteína magra, 4 colheres de arroz, feijão e metade do prato de legumes e folhas.' },
+        { id: 'm3', time: '16:30 • Lanche', title: 'Lanche Rápido Natural', desc: '1 banana + 1 punhado pequeno de castanhas ou pasta de amendoim.' },
+        { id: 'm4', time: '20:30 • Jantar', title: 'Jantar Digestivo', desc: 'Omelete de 3 ovos com legumes ou frango desfiado com batata-doce.' }
+      ]
+    };
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL COM LEITURA SEGURA DE LOCALSTORAGE
+    // =========================================================================
+    function loadSavedState() {
+      const fallback = {
+        activeTab: 'treino',
+        userName: 'Gabriella',
+        mode: 'academia',
+        selectedDay: 'seg',
+        showFullWeek: false,
+        goal: 'Definição',
+        weight: '65',
+        level: 'Iniciante',
+        workouts: JSON.parse(JSON.stringify(DEFAULT_WORKOUTS)),
+        completedExercises: {},
+        completedDays: {},
+        loads: {},
+        waterMl: 0,
+        completedMeals: {}
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          ...fallback,
+          ...parsed,
+          workouts: parsed.workouts && parsed.workouts.seg ? parsed.workouts : fallback.workouts,
+          completedExercises: parsed.completedExercises || {},
+          completedDays: parsed.completedDays || {},
+          loads: parsed.loads || {},
+          completedMeals: parsed.completedMeals || {}
+        };
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    let state = loadSavedState();
+    let aiContextMode = 'treino';
+    let aiActiveDay = state.selectedDay;
+    let aiChatHistory = [];
+    let editorDay = 'seg';
+    let editorDraft = [];
+    let toastTimer = null;
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignora erro se armazenamento privado estiver cheio
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 1800);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // 3. CÁLCULO DE CARGA SEGURA (INICIANTE / INTERMEDIÁRIO / AVANÇADO)
+    // =========================================================================
+    function getSuggestedLoadText(ex) {
+      const weightNum = parseFloat(String(state.weight).replace(',', '.')) || 65;
+      const factor = Number(ex.loadFactor) || 0;
+
+      if (state.mode === 'casa' && factor === 0) {
+        return state.level === 'Iniciante' ? 'Peso corporal (leve)' : 'Peso corporal';
+      }
+      if (factor <= 0) {
+        return state.level === 'Iniciante' ? 'Ritmo leve' : 'Moderado';
+      }
+
+      let mult = 1.0;
+      if (state.level === 'Iniciante') mult = 0.65;
+      else if (state.level === 'Avançado') mult = 1.35;
+
+      const raw = weightNum * factor * mult;
+      const rounded = Math.max(2, Math.round(raw / 2) * 2);
+      return `${rounded} kg (${state.level === 'Iniciante' ? 'iniciante' : 'sugerido'})`;
+    }
+
+    // =========================================================================
+    // 4. ILUSTRAÇÕES ATLÉTICAS PROPORCIONAIS E LEVES (ZERO <filter> / ZERO LAG)
+    // =========================================================================
+    function detectPoseKey(ex) {
+      if (ex.pose) return ex.pose;
+      const n = (ex.name || '').toLowerCase();
+      if (n.includes('agacha')) return 'squat';
+      if (n.includes('leg')) return 'legpress';
+      if (n.includes('extensora')) return 'legext';
+      if (n.includes('pélvica') || n.includes('glúte') || n.includes('ponte')) return 'hipthrust';
+      if (n.includes('panturrilha')) return 'calf';
+      if (n.includes('afundo')) return 'lunge';
+      if (n.includes('puxada')) return 'pulldown';
+      if (n.includes('remada')) return 'row';
+      if (n.includes('rosca') || n.includes('bíceps')) return 'curl';
+      if (n.includes('prancha')) return 'plank';
+      if (n.includes('supino')) return 'bench';
+      if (n.includes('desenvolvimento')) return 'shoulderpress';
+      if (n.includes('elevação')) return 'lateralraise';
+      if (n.includes('tríceps')) return 'triceps';
+      if (n.includes('flexão')) return 'pushup';
+      if (n.includes('stiff') || n.includes('good morning')) return 'stiff';
+      if (n.includes('flexora')) return 'legcurl';
+      if (n.includes('abdutora') || n.includes('abdução')) return 'abductor';
+      if (n.includes('abdominal')) return 'crunch';
+      if (n.includes('polichinelo')) return 'jumping';
+      return 'cardio';
+    }
+
+    function drawLimb(x1, y1, x2, y2, r1, r2, fill) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const p1x = (x1 + nx * r1).toFixed(1), p1y = (y1 + ny * r1).toFixed(1);
+      const p2x = (x2 + nx * r2).toFixed(1), p2y = (y2 + ny * r2).toFixed(1);
+      const p3x = (x2 - nx * r2).toFixed(1), p3y = (y2 - ny * r2).toFixed(1);
+      const p4x = (x1 - nx * r1).toFixed(1), p4y = (y1 - ny * r1).toFixed(1);
+      return `<path d="M${p1x},${p1y} L${p2x},${p2y} A${r2},${r2} 0 0 1 ${p3x},${p3y} L${p4x},${p4y} A${r1},${r1} 0 0 1 ${p1x},${p1y} Z" fill="${fill}"/>`;
+    }
+
+    function drawSneaker(x, y, dir) {
+      const f = dir >= 0 ? 1 : -1;
+      return `<g transform="translate(${x},${y}) scale(${f},1)"><path d="M-6,-4 L5,-4 C9,-4 13,-1 14,3 L-7,3 Z" fill="#1e293b" stroke="#00d2ff" stroke-width="0.9"/><path d="M-7,2.5 L14,2.5 L13,5 L-7,5 Z" fill="#f8fafc"/></g>`;
+    }
+
+    function drawHead(cx, cy, dir) {
+      const f = dir >= 0 ? 1 : -1;
+      return `<g transform="translate(${cx},${cy}) scale(${f},1)"><path d="M-5,-5 C-11,-7 -13,-1 -10,4 C-8,2 -6,0 -5,-1 Z" fill="#0f172a"/><circle cx="0" cy="0" r="8" fill="#f6b98b"/><path d="M-8,0 C-8,-6 -2,-9 4,-7 C6,-6 7,-4 7,-2 C3,-4 -2,-4 -6,1 Z" fill="#0f172a"/><path d="M3,-1.5 L5.5,-1.5" stroke="#0f172a" stroke-width="1.2" stroke-linecap="round"/></g>`;
+    }
+
+    function drawDumbbell(cx, cy, angle) {
+      return `<g transform="translate(${cx},${cy}) rotate(${angle})"><rect x="-9" y="-1.8" width="18" height="3.6" rx="1" fill="#cbd5e1"/><rect x="-11" y="-5.5" width="4.5" height="11" rx="1.5" fill="#1e293b" stroke="#00d2ff" stroke-width="1"/><rect x="6.5" y="-5.5" width="4.5" height="11" rx="1.5" fill="#1e293b" stroke="#00d2ff" stroke-width="1"/></g>`;
+    }
+
+    function drawPlate(cx, cy, r) {
+      return `<g transform="translate(${cx},${cy})"><circle cx="0" cy="0" r="${r}" fill="#1e293b" stroke="#00d2ff" stroke-width="1.8"/><circle cx="0" cy="0" r="3" fill="#e2e8f0"/></g>`;
+    }
+
+    // Na lista principal (animated = false), desenha apenas a postura principal estática (zero CPU/GPU)
+    // No modal "Como fazer" (animated = true), alterna suavemente entre Posição 1 e Posição 2
+    function getExerciseSvg(poseKey, animated = false) {
+      const cls = animated ? 'w-full h-full max-w-[280px]' : 'w-[72px] h-[72px]';
+      const skin = '#f6b98b';
+      const top = '#00b4d8';
+      const suit = '#1d4ed8';
+      const muscle = '#fb7185';
+      const cA = animated ? ' class="modal-anim-a"' : ' style="display:none"';
+      const cB = animated ? ' class="modal-anim-b"' : '';
+
+      const floor = `<line x1="12" y1="111" x2="148" y2="111" stroke="#1e3a5f" stroke-width="2" stroke-linecap="round"/>`;
+
+      const scenes = {
+        squat: `
+          <g${cA}>
+            ${drawLimb(74, 64, 76, 86, 7.5, 5.5, suit)}${drawLimb(76, 86, 76, 107, 5, 3.8, skin)}${drawSneaker(77, 108, 1)}
+            ${drawLimb(76, 36, 74, 64, 8.5, 7.5, top)}${drawLimb(76, 36, 83, 45, 4.2, 3.4, skin)}${drawLimb(83, 45, 75, 33, 3.4, 3, skin)}
+            ${drawHead(79, 23, 1)}${drawPlate(72, 33, 12)}
+          </g>
+          <g${cB}>
+            <ellipse cx="76" cy="79" rx="20" ry="10" fill="${muscle}" opacity="0.35"/>
+            ${drawLimb(62, 77, 90, 79, 8, 5.8, suit)}${drawLimb(90, 79, 82, 107, 5.2, 3.8, skin)}${drawSneaker(83, 108, 1)}
+            ${drawLimb(74, 49, 62, 77, 8.5, 7.8, top)}${drawLimb(74, 49, 82, 57, 4.2, 3.4, skin)}${drawLimb(82, 57, 72, 46, 3.4, 3, skin)}
+            ${drawHead(79, 36, 1)}${drawPlate(69, 46, 12)}
+          </g>
+        `,
+        legpress: `
+          <path d="M22 92 L62 92 L32 54" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="28" y1="92" x2="26" y2="110" stroke="#334155" stroke-width="4.5"/><line x1="58" y1="92" x2="60" y2="110" stroke="#334155" stroke-width="4.5"/>
+          ${drawLimb(35, 58, 56, 86, 8, 7.5, top)}${drawHead(31, 46, 1)}
+          <g${cA}>
+            ${drawLimb(56, 86, 72, 62, 7.5, 5.5, suit)}${drawLimb(72, 62, 96, 44, 5.2, 3.8, skin)}
+            <line x1="94" y1="26" x2="114" y2="52" stroke="#00d2ff" stroke-width="5" stroke-linecap="round"/>${drawPlate(112, 32, 11)}
+          </g>
+          <g${cB}>
+            <ellipse cx="82" cy="64" rx="20" ry="11" fill="${muscle}" opacity="0.35"/>
+            ${drawLimb(56, 86, 84, 62, 7.5, 5.5, suit)}${drawLimb(84, 62, 112, 38, 5.2, 3.8, skin)}
+            <line x1="110" y1="20" x2="130" y2="46" stroke="#00d2ff" stroke-width="5" stroke-linecap="round"/>${drawPlate(128, 26, 11)}
+          </g>
+        `,
+        legext: `
+          <path d="M34 48 L34 84 L74 84 L74 110 M38 84 L38 110" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${drawLimb(43, 46, 43, 77, 8, 7.5, top)}${drawHead(43, 33, 1)}
+          <ellipse cx="62" cy="76" rx="16" ry="8" fill="${muscle}" opacity="0.35"/>
+          ${drawLimb(43, 77, 78, 77, 7.5, 5.6, suit)}
+          <g${cA}>
+            ${drawLimb(78, 77, 80, 105, 5.2, 3.8, skin)}${drawSneaker(81, 106, 1)}<circle cx="85" cy="99" r="5" fill="#2563eb" stroke="#00d2ff" stroke-width="1.5"/>
+          </g>
+          <g${cB}>
+            ${drawLimb(78, 77, 112, 72, 5.2, 3.8, skin)}${drawSneaker(113, 72, 1)}<circle cx="107" cy="78" r="5" fill="#2563eb" stroke="#00d2ff" stroke-width="1.5"/>
+          </g>
+        `,
+        hipthrust: `
+          <rect x="16" y="66" width="32" height="44" rx="5" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+          <g${cA}>
+            ${drawHead(35, 55, 1)}${drawLimb(42, 63, 74, 82, 8, 7.5, top)}${drawLimb(74, 82, 98, 76, 7.5, 5.5, suit)}${drawLimb(98, 76, 104, 107, 5, 3.8, skin)}${drawSneaker(105, 108, 1)}${drawPlate(74, 74, 10)}
+          </g>
+          <g${cB}>
+            <ellipse cx="78" cy="66" rx="16" ry="10" fill="${muscle}" opacity="0.38"/>
+            ${drawHead(35, 53, 1)}${drawLimb(42, 61, 78, 64, 8, 7.8, top)}${drawLimb(78, 64, 104, 68, 7.8, 5.5, suit)}${drawLimb(104, 68, 106, 107, 5, 3.8, skin)}${drawSneaker(107, 108, 1)}${drawPlate(76, 56, 10)}
+          </g>
+        `,
+        calf: `
+          <rect x="54" y="98" width="52" height="12" rx="3" fill="#1e293b" stroke="#00d2ff" stroke-width="1.5"/>
+          <g${cA}>
+            ${drawLimb(78, 62, 78, 82, 7.5, 5.5, suit)}${drawLimb(78, 82, 78, 96, 5.4, 3.6, skin)}${drawSneaker(80, 96, 1)}${drawLimb(78, 32, 78, 62, 8.5, 7.5, top)}${drawHead(79, 20, 1)}
+          </g>
+          <g${cB}>
+            <ellipse cx="76" cy="80" rx="10" ry="14" fill="${muscle}" opacity="0.38"/>
+            ${drawLimb(78, 54, 78, 74, 7.5, 5.5, suit)}${drawLimb(78, 74, 81, 90, 5.4, 3.6, skin)}${drawSneaker(83, 93, 1)}${drawLimb(78, 24, 78, 54, 8.5, 7.5, top)}${drawHead(79, 13, 1)}
+          </g>
+        `,
+        lunge: `
+          <g${cA}>
+            ${drawLimb(76, 62, 78, 85, 7.5, 5.5, suit)}${drawLimb(78, 85, 78, 107, 5, 3.8, skin)}${drawSneaker(79, 108, 1)}${drawLimb(76, 32, 76, 62, 8.5, 7.5, top)}${drawHead(77, 20, 1)}
+          </g>
+          <g${cB}>
+            <ellipse cx="86" cy="76" rx="20" ry="11" fill="${muscle}" opacity="0.35"/>
+            ${drawLimb(72, 74, 52, 92, 6.8, 5, suit)}${drawLimb(52, 92, 34, 105, 4.8, 3.6, skin)}
+            ${drawLimb(72, 74, 102, 76, 7.5, 5.5, suit)}${drawLimb(102, 76, 102, 107, 5, 3.8, skin)}${drawSneaker(103, 108, 1)}
+            ${drawLimb(72, 44, 72, 74, 8.5, 7.5, top)}${drawHead(73, 32, 1)}
+          </g>
+        `,
+        pulldown: `
+          <path d="M42 12 L118 12 M80 12 L80 28" fill="none" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="62" y="88" width="36" height="8" rx="3" fill="#0284c7"/>
+          <ellipse cx="80" cy="58" rx="15" ry="14" fill="${muscle}" opacity="0.32"/>
+          ${drawLimb(80, 46, 80, 84, 9.5, 7.5, top)}${drawLimb(80, 84, 104, 84, 7.2, 5.5, suit)}${drawLimb(104, 84, 104, 107, 5, 3.8, skin)}${drawSneaker(105, 108, 1)}${drawHead(80, 35, 1)}
+          <g${cA}>
+            <line x1="54" y1="22" x2="106" y2="22" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+            ${drawLimb(72, 47, 56, 22, 4, 3, skin)}${drawLimb(88, 47, 104, 22, 4, 3, skin)}
+          </g>
+          <g${cB}>
+            <line x1="52" y1="46" x2="108" y2="46" stroke="#00d2ff" stroke-width="4.5" stroke-linecap="round"/>
+            ${drawLimb(72, 47, 56, 60, 4.2, 3.4, skin)}${drawLimb(56, 60, 56, 46, 3.4, 3, skin)}${drawLimb(88, 47, 104, 60, 4.2, 3.4, skin)}${drawLimb(104, 60, 104, 46, 3.4, 3, skin)}
+          </g>
+        `,
+        row: `
+          <rect x="34" y="78" width="76" height="7" rx="3" fill="#0284c7"/>
+          <line x1="42" y1="85" x2="42" y2="110" stroke="#475569" stroke-width="4.5"/><line x1="102" y1="85" x2="102" y2="110" stroke="#475569" stroke-width="4.5"/>
+          <ellipse cx="80" cy="54" rx="16" ry="10" fill="${muscle}" opacity="0.35"/>
+          ${drawLimb(58, 62, 54, 77, 7, 5.2, suit)}${drawLimb(54, 77, 38, 77, 4.8, 3.8, skin)}${drawLimb(96, 48, 58, 62, 8.5, 7.5, top)}${drawLimb(94, 52, 96, 77, 4, 3.2, skin)}${drawHead(108, 42, 1)}
+          <g${cA}>
+            ${drawLimb(86, 52, 82, 94, 4.2, 3.2, skin)}${drawDumbbell(82, 95, 0)}
+          </g>
+          <g${cB}>
+            ${drawLimb(86, 52, 72, 42, 4.4, 3.6, skin)}${drawLimb(72, 42, 76, 64, 3.6, 3.2, skin)}${drawDumbbell(76, 65, 0)}
+          </g>
+        `,
+        curl: `
+          ${drawLimb(70, 62, 70, 86, 7.5, 5.5, suit)}${drawLimb(70, 86, 70, 107, 5, 3.8, skin)}${drawSneaker(71, 108, 1)}${drawLimb(70, 32, 70, 62, 8.5, 7.5, top)}${drawHead(71, 20, 1)}
+          <ellipse cx="74" cy="46" rx="8" ry="11" fill="${muscle}" opacity="0.38"/>
+          ${drawLimb(70, 35, 72, 56, 4.5, 3.6, skin)}
+          <g${cA}>
+            ${drawLimb(72, 56, 76, 78, 3.6, 3.2, skin)}${drawDumbbell(77, 79, 10)}
+          </g>
+          <g${cB}>
+            ${drawLimb(72, 56, 92, 42, 3.6, 3.2, skin)}${drawDumbbell(94, 40, -25)}
+          </g>
+        `,
+        plank: `
+          <rect x="14" y="102" width="132" height="6" rx="3" fill="#0284c7"/>
+          <ellipse cx="82" cy="75" rx="22" ry="10" fill="${muscle}" opacity="0.35"/>
+          <g${cA}>
+            ${drawHead(32, 65, -1)}${drawLimb(40, 70, 78, 76, 8, 7.2, top)}${drawLimb(78, 76, 106, 86, 7.2, 5.2, suit)}${drawLimb(106, 86, 130, 96, 5, 3.6, skin)}${drawLimb(44, 72, 42, 98, 4.2, 3.4, skin)}${drawLimb(42, 98, 28, 99, 3.4, 3, skin)}
+          </g>
+          <g${cB}>
+            ${drawHead(32, 64, -1)}${drawLimb(40, 69, 78, 74, 8, 7.2, top)}${drawLimb(78, 74, 106, 85, 7.2, 5.2, suit)}${drawLimb(106, 85, 130, 96, 5, 3.6, skin)}${drawLimb(44, 71, 42, 98, 4.2, 3.4, skin)}${drawLimb(42, 98, 28, 99, 3.4, 3, skin)}
+          </g>
+        `,
+        bench: `
+          <rect x="26" y="76" width="84" height="7" rx="3" fill="#0284c7"/>
+          <line x1="36" y1="83" x2="36" y2="110" stroke="#475569" stroke-width="4.5"/><line x1="98" y1="83" x2="98" y2="110" stroke="#475569" stroke-width="4.5"/>
+          ${drawHead(33, 66, 1)}${drawLimb(41, 70, 74, 70, 8, 7.2, top)}${drawLimb(74, 70, 108, 74, 7.2, 5.4, suit)}${drawLimb(108, 74, 114, 107, 5, 3.8, skin)}${drawSneaker(115, 108, 1)}
+          <ellipse cx="56" cy="66" rx="13" ry="8" fill="${muscle}" opacity="0.38"/>
+          <g${cA}>
+            ${drawLimb(54, 68, 44, 58, 4.2, 3.4, skin)}${drawLimb(44, 58, 54, 52, 3.4, 3, skin)}${drawPlate(54, 50, 12)}
+          </g>
+          <g${cB}>
+            ${drawLimb(54, 68, 54, 30, 4.2, 3, skin)}${drawPlate(54, 28, 12)}
+          </g>
+        `,
+        shoulderpress: `
+          <path d="M54 44 L54 84 L92 84 L92 110 M58 84 L58 110" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${drawLimb(64, 46, 64, 77, 8.5, 7.5, top)}${drawLimb(64, 77, 94, 77, 7.2, 5.4, suit)}${drawLimb(94, 77, 96, 107, 5, 3.8, skin)}${drawSneaker(97, 108, 1)}${drawHead(65, 33, 1)}
+          <ellipse cx="64" cy="46" rx="14" ry="8" fill="${muscle}" opacity="0.38"/>
+          <g${cA}>
+            ${drawLimb(64, 47, 46, 48, 4.2, 3.4, skin)}${drawLimb(46, 48, 46, 34, 3.4, 3, skin)}${drawDumbbell(46, 32, 0)}
+            ${drawLimb(64, 47, 82, 48, 4.2, 3.4, skin)}${drawLimb(82, 48, 82, 34, 3.4, 3, skin)}${drawDumbbell(82, 32, 0)}
+          </g>
+          <g${cB}>
+            ${drawLimb(64, 47, 52, 30, 4.2, 3.4, skin)}${drawLimb(52, 30, 54, 14, 3.4, 3, skin)}${drawDumbbell(54, 12, 0)}
+            ${drawLimb(64, 47, 76, 30, 4.2, 3.4, skin)}${drawLimb(76, 30, 74, 14, 3.4, 3, skin)}${drawDumbbell(74, 12, 0)}
+          </g>
+        `,
+        lateralraise: `
+          ${drawLimb(74, 62, 71, 86, 7.2, 5.2, suit)}${drawLimb(71, 86, 70, 107, 4.8, 3.6, skin)}${drawSneaker(69, 108, -1)}
+          ${drawLimb(86, 62, 89, 86, 7.2, 5.2, suit)}${drawLimb(89, 86, 90, 107, 4.8, 3.6, skin)}${drawSneaker(91, 108, 1)}
+          ${drawLimb(80, 32, 80, 62, 9.5, 7.5, top)}<circle cx="80" cy="20" r="8" fill="${skin}"/><path d="M72,20 C72,13 88,13 88,20 C84,16 76,16 72,20 Z" fill="#0f172a"/>
+          <ellipse cx="67" cy="36" rx="7" ry="7" fill="${muscle}" opacity="0.4"/><ellipse cx="93" cy="36" rx="7" ry="7" fill="${muscle}" opacity="0.4"/>
+          <g${cA}>
+            ${drawLimb(69, 35, 62, 72, 4, 3, skin)}${drawDumbbell(62, 74, 80)}${drawLimb(91, 35, 98, 72, 4, 3, skin)}${drawDumbbell(98, 74, 100)}
+          </g>
+          <g${cB}>
+            ${drawLimb(69, 35, 32, 36, 4, 3, skin)}${drawDumbbell(30, 36, 90)}${drawLimb(91, 35, 128, 36, 4, 3, skin)}${drawDumbbell(130, 36, 90)}
+          </g>
+        `,
+        triceps: `
+          <line x1="102" y1="10" x2="102" y2="54" stroke="#00d2ff" stroke-width="2.2"/>
+          ${drawLimb(66, 62, 66, 86, 7.5, 5.5, suit)}${drawLimb(66, 86, 66, 107, 5, 3.8, skin)}${drawSneaker(67, 108, 1)}${drawLimb(68, 32, 66, 62, 8.5, 7.5, top)}${drawHead(70, 20, 1)}
+          <ellipse cx="67" cy="45" rx="7" ry="10" fill="${muscle}" opacity="0.38"/>
+          ${drawLimb(68, 35, 72, 54, 4.4, 3.5, skin)}
+          <g${cA}>
+            ${drawLimb(72, 54, 96, 48, 3.5, 3.1, skin)}<line x1="90" y1="48" x2="106" y2="48" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g${cB}>
+            ${drawLimb(72, 54, 96, 74, 3.5, 3.1, skin)}<line x1="90" y1="74" x2="106" y2="74" stroke="#00d2ff" stroke-width="4.5" stroke-linecap="round"/>
+          </g>
+        `,
+        pushup: `
+          <rect x="14" y="102" width="132" height="6" rx="3" fill="#0284c7"/>
+          <g${cA}>
+            ${drawHead(34, 48, -1)}${drawLimb(42, 54, 78, 68, 8, 7.2, top)}${drawLimb(78, 68, 106, 82, 7.2, 5.2, suit)}${drawLimb(106, 82, 130, 96, 5, 3.6, skin)}${drawLimb(46, 56, 44, 99, 4, 3, skin)}
+          </g>
+          <g${cB}>
+            <ellipse cx="52" cy="74" rx="16" ry="10" fill="${muscle}" opacity="0.38"/>
+            ${drawHead(32, 72, -1)}${drawLimb(40, 76, 78, 82, 8, 7.2, top)}${drawLimb(78, 82, 106, 89, 7.2, 5.2, suit)}${drawLimb(106, 89, 130, 96, 5, 3.6, skin)}${drawLimb(46, 78, 56, 88, 4.2, 3.4, skin)}${drawLimb(56, 88, 44, 99, 3.4, 3, skin)}
+          </g>
+        `,
+        stiff: `
+          <ellipse cx="64" cy="76" rx="12" ry="18" fill="${muscle}" opacity="0.35"/>
+          ${drawLimb(64, 62, 68, 86, 7.8, 5.5, suit)}${drawLimb(68, 86, 68, 107, 5, 3.8, skin)}${drawSneaker(69, 108, 1)}
+          <g${cA}>
+            ${drawLimb(66, 32, 64, 62, 8.5, 7.8, top)}${drawLimb(66, 35, 74, 74, 4, 3, skin)}${drawHead(68, 20, 1)}${drawPlate(74, 75, 10)}
+          </g>
+          <g${cB}>
+            ${drawLimb(94, 48, 64, 62, 8.5, 7.8, top)}${drawLimb(90, 51, 86, 90, 4, 3, skin)}${drawHead(106, 44, 1)}${drawPlate(86, 91, 10)}
+          </g>
+        `,
+        legcurl: `
+          <path d="M24 72 L106 72 L36 110 M98 72 L98 110" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${drawHead(32, 60, 1)}${drawLimb(40, 65, 74, 65, 8, 7.2, top)}${drawLimb(74, 65, 102, 65, 7.5, 5.5, suit)}
+          <ellipse cx="88" cy="60" rx="14" ry="8" fill="${muscle}" opacity="0.38"/>
+          <g${cA}>
+            ${drawLimb(102, 65, 132, 66, 5, 3.8, skin)}<circle cx="128" cy="59" r="5" fill="#2563eb" stroke="#00d2ff" stroke-width="1.5"/>
+          </g>
+          <g${cB}>
+            ${drawLimb(102, 65, 108, 36, 5, 3.8, skin)}${drawSneaker(108, 34, 1)}<circle cx="115" cy="40" r="5" fill="#2563eb" stroke="#00d2ff" stroke-width="1.5"/>
+          </g>
+        `,
+        abductor: `
+          ${drawLimb(80, 32, 80, 62, 9.5, 7.5, top)}<circle cx="80" cy="20" r="8" fill="${skin}"/><path d="M72,20 C72,13 88,13 88,20 C84,16 76,16 72,20 Z" fill="#0f172a"/>
+          <ellipse cx="66" cy="66" rx="8" ry="9" fill="${muscle}" opacity="0.38"/><ellipse cx="94" cy="66" rx="8" ry="9" fill="${muscle}" opacity="0.38"/>
+          <g${cA}>
+            ${drawLimb(74, 62, 72, 86, 7.2, 5.2, suit)}${drawLimb(72, 86, 72, 107, 4.8, 3.6, skin)}${drawSneaker(71, 108, -1)}
+            ${drawLimb(86, 62, 88, 86, 7.2, 5.2, suit)}${drawLimb(88, 86, 88, 107, 4.8, 3.6, skin)}${drawSneaker(89, 108, 1)}
+          </g>
+          <g${cB}>
+            ${drawLimb(74, 62, 58, 84, 7.2, 5.2, suit)}${drawLimb(58, 84, 48, 106, 4.8, 3.6, skin)}${drawSneaker(46, 107, -1)}
+            ${drawLimb(86, 62, 102, 84, 7.2, 5.2, suit)}${drawLimb(102, 84, 112, 106, 4.8, 3.6, skin)}${drawSneaker(114, 107, 1)}
+          </g>
+        `,
+        crunch: `
+          <rect x="14" y="102" width="132" height="6" rx="3" fill="#0284c7"/>
+          ${drawLimb(76, 94, 98, 72, 7.5, 5.5, suit)}${drawLimb(98, 72, 114, 98, 5, 3.8, skin)}${drawSneaker(116, 99, 1)}
+          <ellipse cx="64" cy="84" rx="14" ry="9" fill="${muscle}" opacity="0.38"/>
+          <g${cA}>
+            ${drawHead(34, 92, 1)}${drawLimb(43, 94, 76, 94, 8, 7.5, top)}
+          </g>
+          <g${cB}>
+            ${drawHead(48, 64, 1)}${drawLimb(54, 72, 76, 94, 8, 7.5, top)}${drawLimb(55, 70, 46, 58, 3.8, 3, skin)}
+          </g>
+        `,
+        jumping: `
+          <circle cx="80" cy="20" r="8" fill="${skin}"/><path d="M72,20 C72,13 88,13 88,20 C84,16 76,16 72,20 Z" fill="#0f172a"/>
+          ${drawLimb(80, 32, 80, 62, 9.5, 7.5, top)}
+          <g${cA}>
+            ${drawLimb(74, 62, 74, 107, 6.5, 3.6, suit)}${drawSneaker(73, 108, -1)}${drawLimb(86, 62, 86, 107, 6.5, 3.6, suit)}${drawSneaker(87, 108, 1)}
+            ${drawLimb(69, 35, 66, 62, 4, 3.2, skin)}${drawLimb(91, 35, 94, 62, 4, 3.2, skin)}
+          </g>
+          <g${cB}>
+            <ellipse cx="80" cy="66" rx="20" ry="15" fill="${muscle}" opacity="0.32"/>
+            ${drawLimb(74, 62, 56, 84, 7.2, 5.2, suit)}${drawLimb(56, 84, 46, 104, 4.8, 3.6, skin)}${drawSneaker(44, 105, -1)}
+            ${drawLimb(86, 62, 104, 84, 7.2, 5.2, suit)}${drawLimb(104, 84, 114, 104, 4.8, 3.6, skin)}${drawSneaker(116, 105, 1)}
+            ${drawLimb(69, 35, 52, 18, 4, 3.2, skin)}${drawLimb(91, 35, 108, 18, 4, 3.2, skin)}
+          </g>
+        `,
+        cardio: `
+          <ellipse cx="80" cy="78" rx="22" ry="14" fill="${muscle}" opacity="0.32"/>
+          <g${cA}>
+            ${drawLimb(74, 62, 54, 78, 7.2, 5.2, suit)}${drawLimb(54, 78, 38, 94, 4.8, 3.6, skin)}
+            ${drawLimb(76, 62, 98, 72, 7.5, 5.5, suit)}${drawLimb(98, 72, 96, 105, 5, 3.8, skin)}${drawSneaker(97, 106, 1)}
+            ${drawLimb(82, 32, 75, 62, 8.5, 7.5, top)}${drawLimb(82, 36, 96, 48, 4, 3.2, skin)}${drawHead(85, 20, 1)}
+          </g>
+          <g${cB}>
+            ${drawLimb(75, 62, 74, 86, 7.2, 5.2, suit)}${drawLimb(74, 86, 70, 107, 4.8, 3.6, skin)}${drawSneaker(71, 108, 1)}
+            ${drawLimb(76, 62, 102, 58, 7.5, 5.5, suit)}${drawLimb(102, 58, 100, 86, 5, 3.8, skin)}${drawSneaker(101, 87, 1)}
+            ${drawLimb(82, 32, 75, 62, 8.5, 7.5, top)}${drawLimb(82, 36, 68, 48, 4, 3.2, skin)}${drawHead(85, 20, 1)}
+          </g>
+        `
+      };
+
+      const body = scenes[poseKey] || scenes.squat;
+      return `<svg viewBox="0 0 160 124" class="${cls} shrink-0" aria-hidden="true">${floor}${body}</svg>`;
+    }
+
+    // =========================================================================
+    // 5. RENDERIZAÇÃO DA INTERFACE (RÁPIDA E DIRETA)
+    // =========================================================================
+    function render() {
+      // Cabeçalho e Perfil
+      const curDay = state.workouts[state.selectedDay] || state.workouts.seg;
+      const modeName = state.mode === 'academia' ? 'Academia' : 'Em Casa';
+      document.getElementById('header-status-line').textContent =
+        `${curDay.code} • ${curDay.short} (${modeName}) • ${state.level}`;
+
+      document.getElementById('profile-display-name').textContent =
+        `${state.userName} • Perfil Local`;
+
+      // Abas Treino vs Dieta
+      const isTreino = state.activeTab === 'treino';
+      document.getElementById('view-treino').classList.toggle('hidden', !isTreino);
+      document.getElementById('view-dieta').classList.toggle('hidden', isTreino);
+
+      document.getElementById('nav-tab-treino').className = isTreino
+        ? 'py-2.5 px-3 rounded-lg text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-neon-primary'
+        : 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 text-slate-300';
+
+      document.getElementById('nav-tab-dieta').className = !isTreino
+        ? 'py-2.5 px-3 rounded-lg text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-neon-primary'
+        : 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 text-slate-300';
+
+      // Parâmetros da Rotina
+      document.getElementById('param-name').value = state.userName;
+      document.getElementById('param-goal').value = state.goal;
+      document.getElementById('param-weight').value = state.weight;
+      document.getElementById('level-badge-pill').textContent = state.level;
+
+      ['Iniciante', 'Intermediário', 'Avançado'].forEach(lvl => {
+        const btn = document.getElementById(`btn-lvl-${lvl}`);
+        if (!btn) return;
+        btn.className = state.level === lvl
+          ? 'py-2.5 px-2 rounded-xl text-xs border btn-neon-primary'
+          : 'py-2.5 px-2 rounded-xl text-xs font-extrabold border bg-appCard2 border-appBorder text-slate-300';
+      });
+
+      if (isTreino) {
+        renderTreinoSection();
+      } else {
+        renderDietaSection();
+      }
+    }
+
+    function renderTreinoSection() {
+      const modeName = state.mode === 'academia' ? 'Academia' : 'Em Casa';
+      document.getElementById('env-status-text').innerHTML =
+        `Ambiente: <strong class="text-white">${modeName}</strong> • Nível: <strong class="text-cyan-300">${state.level}</strong>`;
+
+      // Contagem de dias concluídos
+      const doneDaysCount = DAY_ORDER.filter(dk => !!state.completedDays[`${state.mode}_${dk}`]).length;
+      document.getElementById('week-badge-count').textContent = `${doneDaysCount}/5 dias`;
+
+      // Botões Academia / Em Casa
+      document.getElementById('btn-env-academia').className = state.mode === 'academia'
+        ? 'py-3 px-3 rounded-xl text-sm flex items-center justify-center btn-neon-primary'
+        : 'py-3 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center bg-appCard2 border border-appBorder text-slate-300';
+
+      document.getElementById('btn-env-casa').className = state.mode === 'casa'
+        ? 'py-3 px-3 rounded-xl text-sm flex items-center justify-center btn-neon-primary'
+        : 'py-3 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center bg-appCard2 border border-appBorder text-slate-300';
+
+      // Botão Concluir Dia
+      const isSelectedDayDone = !!state.completedDays[`${state.mode}_${state.selectedDay}`];
+      const btnDone = document.getElementById('btn-top-complete-day');
+      btnDone.className = isSelectedDayDone
+        ? 'py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center border bg-emerald-500 text-appBg border-emerald-400'
+        : 'py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center border bg-emerald-500/15 text-emerald-300 border-emerald-400/35';
+      btnDone.textContent = isSelectedDayDone ? '✓ Dia Concluído' : '✓ Concluir Dia';
+
+      // Botão Ver Semana Completa
+      const btnWeek = document.getElementById('btn-toggle-all-days');
+      btnWeek.className = state.showFullWeek
+        ? 'py-2.5 px-3 rounded-xl text-xs flex items-center justify-center border btn-neon-primary'
+        : 'py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center border bg-appCard2 text-slate-200 border-appBorder';
+      document.getElementById('lbl-toggle-all-days').textContent = state.showFullWeek
+        ? 'Mostrar Só o Dia'
+        : 'Ver Semana Completa';
+
+      // Botões SEG, TER, QUA, QUI, SEX
+      document.getElementById('day-selector-grid').innerHTML = DAY_ORDER.map(dk => {
+        const d = state.workouts[dk];
+        const active = !state.showFullWeek && state.selectedDay === dk;
+        const done = !!state.completedDays[`${state.mode}_${dk}`];
+        const cls = active
+          ? 'btn-neon-primary'
+          : done
+            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-extrabold'
+            : 'bg-appCard2 text-slate-300 border border-appBorder font-extrabold';
+
+        return `<button type="button" data-action="select-day" data-day="${dk}" class="py-2.5 rounded-xl text-xs ${cls}">${d.short}${done ? ' ✓' : ''}</button>`;
+      }).join('');
+
+      // Lista de Cards de Treino
+      const daysToRender = state.showFullWeek ? DAY_ORDER : [state.selectedDay];
+      document.getElementById('workouts-feed').innerHTML = daysToRender.map(dk => buildDayCardHtml(dk)).join('');
+    }
+
+    function buildDayCardHtml(dayKey) {
+      const dObj = state.workouts[dayKey];
+      const modeName = state.mode === 'academia' ? 'Academia' : 'Em Casa';
+      const exercises = dObj[state.mode] || [];
+      const isDayDone = !!state.completedDays[`${state.mode}_${dayKey}`];
+      const doneCount = exercises.filter(ex => !!state.completedExercises[`${state.mode}_${dayKey}_${ex.id}`]).length;
+
+      const exercisesHtml = exercises.map((ex, idx) => {
+        const compKey = `${state.mode}_${dayKey}_${ex.id}`;
+        const checked = !!state.completedExercises[compKey];
+        const savedLoad = state.loads[compKey] || '';
+        const suggestedLoad = getSuggestedLoadText(ex);
+        const poseKey = detectPoseKey(ex);
+
+        return `
+          <div class="p-3 rounded-xl border ${checked ? 'bg-emerald-500/10 border-emerald-400/40' : 'bg-appCard2 border-appBorder'}">
+            <div class="flex items-start gap-2.5">
+              <!-- Miniatura Ilustrativa Leve (Estática na lista para 60fps; toque para ver animação) -->
+              <button
+                type="button"
+                data-action="open-demo"
+                data-day="${dayKey}"
+                data-idx="${idx}"
+                class="shrink-0 w-[72px] h-[72px] rounded-xl bg-appBg border border-cyan-400/35 flex flex-col items-center justify-center relative overflow-hidden"
+                title="Ver demonstração de como fazer"
+              >
+                ${getExerciseSvg(poseKey, false)}
+                <span class="absolute bottom-0.5 right-1 text-[8px] font-black text-cyan-300 bg-appBg px-1 rounded border border-cyan-400/30">VER</span>
+              </button>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-1.5">
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold text-cyan-300">Exercício ${idx + 1}</span>
+                    <h4 class="text-sm font-extrabold leading-snug ${checked ? 'line-through text-slate-400' : 'text-white'}">
+                      ${escapeHtml(ex.name)}
+                    </h4>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-action="toggle-ex"
+                    data-day="${dayKey}"
+                    data-exid="${ex.id}"
+                    class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border ${
+                      checked
+                        ? 'bg-emerald-500 text-appBg border-emerald-400'
+                        : 'bg-appBg text-slate-200 border-appBorder'
+                    }"
+                  >
+                    ${checked ? '✓ Feito' : 'Marcar'}
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-appBg text-cyan-300 border border-cyan-400/25">
+                    ${escapeHtml(ex.sets)}
+                  </span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-appBg text-sky-300 border border-sky-400/25">
+                    ${escapeHtml(ex.reps)}
+                  </span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-appBg text-slate-400 border border-appBorder">
+                    ⏱ ${escapeHtml(ex.rest || '60s')}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Linha Inferior: Como Fazer + Carga Sugerida / Input kg -->
+            <div class="mt-2.5 pt-2 border-t border-appBorder flex items-center justify-between gap-2">
+              <button
+                type="button"
+                data-action="open-demo"
+                data-day="${dayKey}"
+                data-idx="${idx}"
+                class="shrink-0 px-2.5 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-[11px] font-extrabold text-cyan-300"
+              >
+                👁 Como fazer
+              </button>
+
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] text-slate-400">Carga:</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  data-load-day="${dayKey}"
+                  data-load-exid="${ex.id}"
+                  value="${escapeHtml(savedLoad)}"
+                  placeholder="${escapeHtml(suggestedLoad)}"
+                  class="load-input w-32 px-2 py-1 rounded-lg bg-appBg border border-appBorder text-[11px] font-bold text-white placeholder-cyan-300/80 focus:outline-none focus:border-neonCyan"
+                />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <article class="solid-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold ${isDayDone ? 'text-emerald-300' : 'text-slate-400'}">
+              ${isDayDone ? '✓ Concluído no ciclo' : 'Pendente no ciclo'}
+            </span>
+            <span class="text-[11px] font-extrabold text-cyan-300 bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-400/30">
+              ${doneCount}/${exercises.length} feitos
+            </span>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-black text-white leading-tight">
+              ${dObj.name} • ${dObj.code} (${modeName})
+            </h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              ${escapeHtml(dObj.summary)}
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${exercisesHtml}
+          </div>
+
+          <button
+            type="button"
+            data-action="open-ai"
+            data-day="${dayKey}"
+            class="w-full py-3.5 px-4 rounded-xl btn-neon-ai font-extrabold text-sm flex items-center justify-center gap-2"
+          >
+            <span>✨ Dúvida do Dia com IA</span>
+          </button>
+
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            ${escapeHtml(dObj.footerNote)}
+          </p>
+        </article>
+      `;
+    }
+
+    function renderDietaSection() {
+      const weightNum = parseFloat(String(state.weight).replace(',', '.')) || 65;
+      let kcalFactor = 28;
+      let protFactor = 2.0;
+
+      if (state.goal === 'Hipertrofia') {
+        kcalFactor = 34;
+        protFactor = 2.0;
+      } else if (state.goal === 'Condicionamento') {
+        kcalFactor = 30;
+        protFactor = 1.8;
+      }
+
+      const kcal = Math.round(weightNum * kcalFactor);
+      const prot = Math.round(weightNum * protFactor);
+      const fat = Math.round(weightNum * 0.8);
+      const carb = Math.max(80, Math.round((kcal - (prot * 4 + fat * 9)) / 4));
+      const waterTarget = Math.round(weightNum * 35);
+
+      document.getElementById('diet-goal-subtitle').innerHTML =
+        `Calculado para <strong class="text-white">${weightNum} kg</strong> • Foco: <strong class="text-cyan-300">${state.goal}</strong>`;
+      document.getElementById('macro-kcal').textContent = `${kcal}`;
+      document.getElementById('macro-prot').textContent = `${prot}g`;
+      document.getElementById('macro-carb').textContent = `${carb}g`;
+      document.getElementById('macro-fat').textContent = `${fat}g`;
+
+      const pctWater = Math.min(100, Math.round((state.waterMl / waterTarget) * 100));
+      document.getElementById('water-counter-text').textContent = `${state.waterMl} / ${waterTarget} ml`;
+      document.getElementById('water-progress-bar').style.width = `${pctWater}%`;
+
+      const meals = DIET_PLANS[state.goal] || DIET_PLANS['Definição'];
+      const doneMealsCount = meals.filter(m => !!state.completedMeals[`${state.goal}_${m.id}`]).length;
+      document.getElementById('diet-meals-badge').textContent = `${doneMealsCount}/${meals.length} refeições`;
+
+      document.getElementById('diet-meals-list').innerHTML = meals.map(m => {
+        const key = `${state.goal}_${m.id}`;
+        const checked = !!state.completedMeals[key];
+        return `
+          <div class="p-3 rounded-xl border ${checked ? 'bg-emerald-500/10 border-emerald-400/40' : 'bg-appCard2 border-appBorder'}">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-appBg text-cyan-300 border border-cyan-400/25">
+                    ${m.time}
+                  </span>
+                  <h4 class="text-sm font-extrabold ${checked ? 'line-through text-slate-400' : 'text-white'}">
+                    ${m.title}
+                  </h4>
+                </div>
+                <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${m.desc}</p>
+              </div>
+              <button
+                type="button"
+                data-action="toggle-meal"
+                data-mealkey="${key}"
+                class="shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold border ${
+                  checked
+                    ? 'bg-emerald-500 text-appBg border-emerald-400'
+                    : 'bg-appBg text-slate-200 border-appBorder'
+                }"
+              >
+                ${checked ? '✓ Feito' : 'Marcar'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. MODAIS (COMO FAZER, IA, EDITOR, PERFIL, RESET, INSTALAR)
+    // =========================================================================
+    function openDemoModal(dayKey, exIndex) {
+      const dObj = state.workouts[dayKey];
+      const ex = (dObj[state.mode] || [])[exIndex];
+      if (!ex) return;
+
+      const poseKey = detectPoseKey(ex);
+      const suggested = getSuggestedLoadText(ex);
+      const modeName = state.mode === 'academia' ? 'Academia' : 'Em Casa';
+
+      document.getElementById('demo-badge').textContent = `${dObj.name} • ${modeName}`;
+      document.getElementById('demo-title').textContent = ex.name;
+      document.getElementById('demo-meta').textContent = `${ex.sets} • ${ex.reps} • Descanso ${ex.rest || '60s'}`;
+      document.getElementById('demo-muscle-tag').textContent = ex.muscle || dObj.focus;
+      document.getElementById('demo-illustration-box').innerHTML = getExerciseSvg(poseKey, true);
+      document.getElementById('demo-load-tip').innerHTML =
+        `💡 <strong>Carga sugerida (${state.level} • ${state.weight || 65}kg):</strong> <span class="text-cyan-300 font-extrabold">${suggested}</span>.`;
+      document.getElementById('demo-howto-text').textContent =
+        ex.tip || 'Mantenha a postura firme, controle a subida e a descida sem trancos.';
+      document.getElementById('demo-mistake-text').textContent =
+        ex.mistake || 'Evite balançar o tronco ou encurtar o movimento.';
+
+      document.getElementById('demo-modal').classList.remove('hidden');
+    }
+
+    function openAiModal(dayKey) {
+      aiContextMode = 'treino';
+      aiActiveDay = dayKey || state.selectedDay;
+      const dObj = state.workouts[aiActiveDay];
+      const modeName = state.mode === 'academia' ? 'Academia' : 'Em Casa';
+
+      document.getElementById('ai-context-subtitle').textContent =
+        `${dObj.name} • ${dObj.code} (${modeName}) • ${state.level}`;
+
+      const firstEx = (dObj[state.mode] && dObj[state.mode][0]) ? dObj[state.mode][0].name : 'o primeiro exercício';
+      const chips = [
+        `Como fazer ${firstEx}?`,
+        `Substituir ${firstEx}`,
+        `Carga para ${state.level} (${state.weight || 65}kg)`,
+        `Dica para ${dObj.short}`
+      ];
+
+      document.getElementById('ai-quick-chips').innerHTML = chips.map(q => `
+        <button
+          type="button"
+          data-action="ask-chip"
+          data-question="${escapeHtml(q)}"
+          class="shrink-0 px-3 py-1.5 rounded-full bg-appCard2 border border-cyan-400/30 text-[11px] font-semibold text-slate-200"
+        >
+          ${escapeHtml(q)}
+        </button>
+      `).join('');
+
+      aiChatHistory = [{
+        role: 'ai',
+        text: `Olá, **${state.userName}**! Estou vendo seu treino de **${dObj.name} (${dObj.code} • ${modeName})** no nível **${state.level}** (${state.weight || 65} kg). Toque em uma dúvida acima ou digite sua pergunta:`
+      }];
+
+      renderAiMessages();
+      document.getElementById('ai-modal').classList.remove('hidden');
+    }
+
+    function openAiDietModal() {
+      aiContextMode = 'dieta';
+      document.getElementById('ai-context-subtitle').textContent =
+        `Dieta • Foco: ${state.goal} (${state.weight || 65}kg)`;
+
+      const chips = [
+        'Substituir frango no almoço',
+        'Opção barata de pré-treino',
+        'O que comer na vontade de doce?',
+        `Como bater proteína para ${state.goal}?`
+      ];
+
+      document.getElementById('ai-quick-chips').innerHTML = chips.map(q => `
+        <button
+          type="button"
+          data-action="ask-chip"
+          data-question="${escapeHtml(q)}"
+          class="shrink-0 px-3 py-1.5 rounded-full bg-appCard2 border border-cyan-400/30 text-[11px] font-semibold text-slate-200"
+        >
+          ${escapeHtml(q)}
+        </button>
+      `).join('');
+
+      aiChatHistory = [{
+        role: 'ai',
+        text: `Modo **Dieta (${state.goal} • ${state.weight || 65} kg)** pronto! Pergunte sobre trocas de alimentos, lanches práticos ou proteínas:`
+      }];
+
+      renderAiMessages();
+      document.getElementById('ai-modal').classList.remove('hidden');
+    }
+
+    function renderAiMessages() {
+      const container = document.getElementById('ai-chat-messages');
+      container.innerHTML = aiChatHistory.map(m => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-sm btn-neon-primary text-xs leading-relaxed">
+                ${escapeHtml(m.text)}
+              </div>
+            </div>
+          `;
+        }
+        const formatted = escapeHtml(m.text)
+          .replace(/\*\*(.*?)\*\*/g, '<strong class="text-cyan-300 font-bold">$1</strong>')
+          .replace(/\n/g, '<br />');
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[90%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-appCard2 border border-appBorder text-slate-200 text-xs leading-relaxed">
+              ${formatted}
+            </div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function answerAiQuestion(question) {
+      const text = question.trim();
+      if (!text) return;
+
+      aiChatHistory.push({ role: 'user', text });
+      const dObj = state.workouts[aiActiveDay] || state.workouts.seg;
+      const modeName = state.mode === 'academia' ? 'Academia' : 'Em Casa';
+      const exs = dObj[state.mode] || [];
+      const firstEx = exs[0] ? exs[0].name : 'o primeiro exercício';
+      const sugLoad = exs[0] ? getSuggestedLoadText(exs[0]) : 'carga leve';
+      const q = text.toLowerCase();
+
+      let reply = '';
+      if (aiContextMode === 'dieta' || q.includes('frango') || q.includes('comer') || q.includes('doce') || q.includes('proteína') || q.includes('pré-treino')) {
+        reply = `**Sugestão Nutricional (${state.goal} • ${state.weight || 65}kg):**\n• **Troca de proteína:** 130g de frango equivalem a **4 ovos inteiros**, **140g de patinho moído**, **150g de tilápia** ou **1 lata de atum**.\n• **Pré-treino prático:** 1 banana + 1 colher de aveia ou pão integral com ovo 40 min antes.\n• **Vontade de doce:** Iogurte natural com cacau 100% ou banana com canela.`;
+      } else if (q.includes('substitui') || q.includes('troca')) {
+        reply = `**Substituição (${modeName}):**\n• Se o aparelho de **${firstEx}** estiver ocupado, troque para **${state.mode === 'academia' ? 'Em Casa' : 'Academia'}** no topo ou faça a variação livre mantendo **${exs[0]?.sets || '3–4 séries'}**.\n• Toque em **👁 Como fazer** para conferir a postura correta.`;
+      } else if (q.includes('carga') || q.includes('peso') || q.includes('iniciante')) {
+        reply = `**Carga Recomendada (${state.level} • ${state.weight || 65}kg):**\n• Para **${firstEx}**, comece com **${sugLoad}**.\n• Controle a descida em 2 segundos e só aumente o peso quando completar todas as repetições com facilidade.`;
+      } else {
+        reply = `**Dica para ${dObj.name} (${dObj.code}):**\n• **Execução:** Mantenha o abdômen firme no **${firstEx}** (toque em **👁 Como fazer** para ver a demonstração em 2 fases).\n• **Descanso:** Respeite **${exs[0]?.rest || '60s'}** entre as séries.`;
+      }
+
+      aiChatHistory.push({ role: 'ai', text: reply });
+      renderAiMessages();
+    }
+
+    // Editor de Treinos
+    function openEditorModal() {
+      editorDay = state.selectedDay;
+      loadEditorDayData();
+      document.getElementById('editor-modal').classList.remove('hidden');
+    }
+
+    function loadEditorDayData() {
+      editorDraft = JSON.parse(JSON.stringify(state.workouts[editorDay][state.mode] || []));
+      const modeName = state.mode === 'academia' ? 'Academia' : 'Em Casa';
+      document.getElementById('editor-subtitle').textContent = `${state.workouts[editorDay].name} • ${modeName}`;
+
+      DAY_ORDER.forEach(dk => {
+        const btn = document.getElementById(`ed-btn-${dk}`);
+        btn.className = dk === editorDay
+          ? 'py-1.5 rounded-lg text-xs btn-neon-primary'
+          : 'py-1.5 rounded-lg text-xs font-extrabold bg-appCard2 text-slate-300';
+      });
+
+      const box = document.getElementById('editor-items-list');
+      if (editorDraft.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Sem exercícios. Toque em "+ Adicionar Exercício".</p>`;
+        return;
+      }
+
+      box.innerHTML = editorDraft.map((item, idx) => `
+        <div class="p-3 rounded-xl bg-appCard2 border border-appBorder space-y-2" data-idx="${idx}">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-cyan-300">Exercício ${idx + 1}</span>
+            <button type="button" data-action="editor-remove" data-idx="${idx}" class="text-[11px] font-bold text-rose-400">Excluir</button>
+          </div>
+          <input type="text" value="${escapeHtml(item.name)}" placeholder="Nome do exercício" class="ed-name w-full px-3 py-2 rounded-lg bg-appBg border border-appBorder text-xs text-white" />
+          <div class="grid grid-cols-3 gap-1.5">
+            <input type="text" value="${escapeHtml(item.sets)}" placeholder="Séries" class="ed-sets px-2.5 py-1.5 rounded-lg bg-appBg border border-appBorder text-xs text-white" />
+            <input type="text" value="${escapeHtml(item.reps)}" placeholder="Reps" class="ed-reps px-2.5 py-1.5 rounded-lg bg-appBg border border-appBorder text-xs text-white" />
+            <input type="text" value="${escapeHtml(item.rest || '60s')}" placeholder="Descanso" class="ed-rest px-2.5 py-1.5 rounded-lg bg-appBg border border-appBorder text-xs text-white" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function syncEditorInputs() {
+      document.querySelectorAll('#editor-items-list > div[data-idx]').forEach((row, idx) => {
+        if (editorDraft[idx]) {
+          editorDraft[idx].name = row.querySelector('.ed-name').value.trim() || 'Exercício';
+          editorDraft[idx].sets = row.querySelector('.ed-sets').value.trim() || '3 séries';
+          editorDraft[idx].reps = row.querySelector('.ed-reps').value.trim() || '12 reps';
+          editorDraft[idx].rest = row.querySelector('.ed-rest').value.trim() || '60s';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. EVENT DELEGATION ÚNICO (ZERO TRAVAMENTO NO TOQUE DO CELULAR)
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+
+      if (action === 'switch-tab') {
+        state.activeTab = btn.dataset.tab;
+        persist();
+        render();
+      } else if (action === 'set-mode') {
+        state.mode = btn.dataset.mode;
+        persist();
+        render();
+      } else if (action === 'select-day') {
+        state.selectedDay = btn.dataset.day;
+        state.showFullWeek = false;
+        persist();
+        render();
+      } else if (action === 'toggle-day') {
+        const key = `${state.mode}_${state.selectedDay}`;
+        state.completedDays[key] = !state.completedDays[key];
+        persist();
+        render();
+        showToast(state.completedDays[key] ? 'Dia concluído! ✓' : 'Dia marcado como pendente');
+      } else if (action === 'toggle-full-week') {
+        state.showFullWeek = !state.showFullWeek;
+        persist();
+        render();
+      } else if (action === 'toggle-ex') {
+        const key = `${state.mode}_${btn.dataset.day}_${btn.dataset.exid}`;
+        state.completedExercises[key] = !state.completedExercises[key];
+        persist();
+        render();
+      } else if (action === 'open-demo') {
+        openDemoModal(btn.dataset.day, Number(btn.dataset.idx));
+      } else if (action === 'close-demo') {
+        document.getElementById('demo-modal').classList.add('hidden');
+      } else if (action === 'open-ai') {
+        openAiModal(btn.dataset.day);
+      } else if (action === 'open-ai-diet') {
+        openAiDietModal();
+      } else if (action === 'close-ai') {
+        document.getElementById('ai-modal').classList.add('hidden');
+      } else if (action === 'ask-chip') {
+        answerAiQuestion(btn.dataset.question);
+      } else if (action === 'set-level') {
+        state.level = btn.dataset.level;
+        persist();
+        render();
+        showToast(`Nível: ${state.level}`);
+      } else if (action === 'add-water') {
+        state.waterMl += Number(btn.dataset.ml) || 250;
+        persist();
+        renderDietaSection();
+        showToast(`+${btn.dataset.ml} ml de água! 💧`);
+      } else if (action === 'reset-water') {
+        state.waterMl = 0;
+        persist();
+        renderDietaSection();
+      } else if (action === 'toggle-meal') {
+        const key = btn.dataset.mealkey;
+        state.completedMeals[key] = !state.completedMeals[key];
+        persist();
+        renderDietaSection();
+      } else if (action === 'reset-meals') {
+        state.completedMeals = {};
+        persist();
+        renderDietaSection();
+      } else if (action === 'open-profile') {
+        document.getElementById('modal-profile-input').value = state.userName;
+        document.getElementById('profile-modal').classList.remove('hidden');
+      } else if (action === 'close-profile') {
+        document.getElementById('profile-modal').classList.add('hidden');
+      } else if (action === 'quick-profile') {
+        document.getElementById('modal-profile-input').value = btn.dataset.name;
+      } else if (action === 'save-profile') {
+        const val = document.getElementById('modal-profile-input').value.trim();
+        state.userName = val || 'Atleta';
+        persist();
+        document.getElementById('profile-modal').classList.add('hidden');
+        render();
+        showToast(`Perfil: ${state.userName}`);
+      } else if (action === 'open-reset') {
+        document.getElementById('reset-modal').classList.remove('hidden');
+      } else if (action === 'close-reset') {
+        document.getElementById('reset-modal').classList.add('hidden');
+      } else if (action === 'confirm-reset') {
+        state.completedExercises = {};
+        state.completedDays = {};
+        persist();
+        document.getElementById('reset-modal').classList.add('hidden');
+        render();
+        showToast('Nova semana iniciada! 💪');
+      } else if (action === 'open-install') {
+        document.getElementById('install-modal').classList.remove('hidden');
+      } else if (action === 'close-install') {
+        document.getElementById('install-modal').classList.add('hidden');
+      } else if (action === 'copy-link') {
+        const temp = document.createElement('input');
+        temp.value = window.location.href;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Link copiado!');
+        } catch (err) {
+          showToast('Copie o link no navegador');
+        }
+        document.body.removeChild(temp);
+      } else if (action === 'open-editor') {
+        openEditorModal();
+      } else if (action === 'close-editor') {
+        document.getElementById('editor-modal').classList.add('hidden');
+      } else if (action === 'editor-day') {
+        syncEditorInputs();
+        state.workouts[editorDay][state.mode] = editorDraft;
+        editorDay = btn.dataset.day;
+        loadEditorDayData();
+      } else if (action === 'editor-add') {
+        syncEditorInputs();
+        editorDraft.push({
+          id: 'ex_' + Date.now(),
+          name: '',
+          sets: '3 séries',
+          reps: '12 reps',
+          rest: '60s',
+          loadFactor: 0.25
+        });
+        loadEditorDayData();
+      } else if (action === 'editor-remove') {
+        syncEditorInputs();
+        editorDraft.splice(Number(btn.dataset.idx), 1);
+        loadEditorDayData();
+      } else if (action === 'editor-default') {
+        state.workouts = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
+        persist();
+        loadEditorDayData();
+        render();
+        showToast('Treinos padrão restaurados!');
+      } else if (action === 'editor-save') {
+        syncEditorInputs();
+        state.workouts[editorDay][state.mode] = editorDraft;
+        persist();
+        document.getElementById('editor-modal').classList.add('hidden');
+        render();
+        showToast('Treino salvo!');
+      }
+    });
+
+    // Inputs de Parâmetros e Carga (change / input)
+    document.addEventListener('change', (e) => {
+      const target = e.target;
+      if (target.id === 'param-name') {
+        state.userName = target.value.trim() || 'Atleta';
+        persist();
+        render();
+      } else if (target.id === 'param-goal') {
+        state.goal = target.value;
+        persist();
+        render();
+        showToast(`Objetivo: ${state.goal}`);
+      } else if (target.id === 'param-weight') {
+        state.weight = target.value || '65';
+        persist();
+        render();
+        showToast(`Peso atualizado: ${state.weight} kg`);
+      } else if (target.classList.contains('load-input')) {
+        const key = `${state.mode}_${target.dataset.loadDay}_${target.dataset.loadExid}`;
+        state.loads[key] = target.value.trim();
+        persist();
+        showToast('Carga salva!');
+      }
+    });
+
+    // Formulário da IA
+    document.getElementById('ai-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('ai-user-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      answerAiQuestion(val);
+    });
+
+    // Inicialização imediata
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
